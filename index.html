@@ -1,0 +1,2252 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSEP | Sürdürülebilir Tedarikçi Değerlendirme Platformu</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617',
+                        },
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        },
+                        eco: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .typing-dot {
+            animation: typingBounce 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-600 selection:text-white">
+
+    <!-- ÜST BİLGİ ÇUBUĞU (KURUMSAL BANT) -->
+    <div class="bg-navy-950 text-slate-300 text-xs py-2 px-4 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center gap-4">
+                <span class="flex items-center gap-1.5 text-eco-500 font-medium">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Yapay Zeka Destekli B2B Tedarik Ekosistemi
+                </span>
+                <span class="hidden md:inline text-slate-600">|</span>
+                <span class="hidden md:inline text-slate-400">81 İlde Doğrulanmış Üretici & Şeffaf Karbon İzlenebilirliği</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <span id="activePlanBadge" class="bg-eco-600/20 text-eco-400 border border-eco-500/30 px-2.5 py-0.5 rounded-full font-medium">
+                    Plan: Starter (3 Ay Ücretsiz)
+                </span>
+                <span id="loggedCompanyBadge" class="text-white font-semibold flex items-center gap-1">
+                    <i data-lucide="building-2" class="w-3.5 h-3.5 text-brand-500"></i>
+                    <span id="headerCompanyName">Anadolu Kurumsal A.Ş. (Alıcı)</span>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ANA NAVİGASYON -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20 gap-3">
+                <!-- Logo -->
+                <button onclick="switchPage('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-navy-900 via-brand-700 to-eco-600 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition">
+                        <i data-lucide="leaf" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-xl font-extrabold tracking-tight text-navy-900">SSEP</span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider bg-eco-50 text-eco-700 border border-eco-200 px-1.5 py-0.5 rounded">AI B2B</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 font-medium leading-none mt-0.5 hidden sm:block">Sustainable Supplier Evaluation Platform</p>
+                    </div>
+                </button>
+
+                <!-- Masaüstü Menü -->
+                <nav class="hidden xl:flex items-center gap-1">
+                    <button onclick="switchPage('home')" data-nav="home" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold text-brand-700 bg-brand-50 transition">
+                        Ana Sayfa
+                    </button>
+                    <button onclick="switchPage('marketplace')" data-nav="marketplace" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-navy-900 hover:bg-slate-100 transition flex items-center gap-1.5">
+                        <i data-lucide="search" class="w-4 h-4"></i> Tedarikçi & Ürün Bul
+                    </button>
+                    <button onclick="switchPage('academy')" data-nav="academy" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-navy-900 hover:bg-slate-100 transition flex items-center gap-1.5">
+                        <i data-lucide="graduation-cap" class="w-4 h-4"></i> SSEP Akademi
+                    </button>
+                    <button onclick="switchPage('pricing')" data-nav="pricing" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-navy-900 hover:bg-slate-100 transition">
+                        Abonelik Paketleri
+                    </button>
+                    <button onclick="switchPage('chat')" data-nav="chat" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-navy-900 hover:bg-slate-100 transition flex items-center gap-1.5 relative">
+                        <i data-lucide="message-square" class="w-4 h-4"></i> Mesajlar
+                        <span id="unreadChatBadge" class="bg-eco-600 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">2</span>
+                    </button>
+                    <button onclick="openRoleDashboard()" data-nav="dashboard" id="roleDashboardNavBtn" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold text-eco-700 bg-eco-50 hover:bg-eco-100 border border-eco-200 transition flex items-center gap-1.5 ml-1">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> <span id="roleDashboardNavText">Alıcı Panelim</span>
+                    </button>
+                </nav>
+
+                <!-- Sağ Aksiyonlar: Rol Değiştirici & Kayıt/Giriş -->
+                <div class="flex items-center gap-2.5">
+                    <!-- Hızlı Rol Değiştirme Anahtarı -->
+                    <div class="hidden sm:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" title="Tek tıkla Alıcı ve Tedarikçi arayüzlerini test edin">
+                        <button id="toggleBuyerBtn" onclick="setRole('buyer')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-navy-900 text-white shadow-sm flex items-center gap-1">
+                            <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Alıcı Modu
+                        </button>
+                        <button id="toggleSupplierBtn" onclick="setRole('supplier')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-navy-900 flex items-center gap-1">
+                            <i data-lucide="factory" class="w-3.5 h-3.5"></i> Tedarikçi Modu
+                        </button>
+                    </div>
+
+                    <!-- Kayıt / Giriş Modal Butonu -->
+                    <button onclick="openAuthModal('buyer')" class="bg-brand-700 hover:bg-brand-600 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span id="authBtnLabel">Kayıt Ol / Giriş</span>
+                    </button>
+
+                    <!-- Mobil Menü Butonu -->
+                    <button onclick="toggleMobileMenu()" class="xl:hidden p-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobil Açılır Menü -->
+        <div id="mobileMenu" class="hidden xl:hidden bg-white border-t border-slate-200 px-4 pt-3 pb-5 space-y-2 shadow-lg">
+            <div class="flex items-center justify-between bg-slate-100 p-1.5 rounded-xl mb-3 sm:hidden">
+                <button id="mobileToggleBuyer" onclick="setRole('buyer')" class="w-1/2 py-2 rounded-lg text-xs font-bold bg-navy-900 text-white">Alıcı Modu</button>
+                <button id="mobileToggleSupplier" onclick="setRole('supplier')" class="w-1/2 py-2 rounded-lg text-xs font-bold text-slate-600">Tedarikçi Modu</button>
+            </div>
+            <button onclick="switchPage('home'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-semibold text-navy-900 hover:bg-slate-100">Ana Sayfa</button>
+            <button onclick="switchPage('marketplace'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-semibold text-navy-900 hover:bg-slate-100">Tedarikçi & Ürün Bul</button>
+            <button onclick="switchPage('academy'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-semibold text-navy-900 hover:bg-slate-100">SSEP Akademi (Eğitimler)</button>
+            <button onclick="switchPage('pricing'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-semibold text-navy-900 hover:bg-slate-100">Abonelik Paketleri</button>
+            <button onclick="switchPage('chat'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-semibold text-navy-900 hover:bg-slate-100">Mesajlar (Canlı Chat)</button>
+            <button onclick="openRoleDashboard(); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-bold text-eco-700 bg-eco-50 border border-eco-200" id="mobileDashboardBtn">Alıcı Panelim</button>
+        </div>
+    </header>
+
+    <!-- ANA İÇERİK ALANI -->
+    <main class="flex-grow">
+
+        <!-- ========================================== -->
+        <!-- 1. SAYFA: ANA SAYFA (KURUMSAL VİTRİN)      -->
+        <!-- ========================================== -->
+        <section id="page-home" class="page-section fade-in">
+            <!-- Hero Bölümü -->
+            <div class="relative bg-navy-900 text-white overflow-hidden">
+                <!-- Arka Plan Deseni -->
+                <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#14b8a6_1px,transparent_1px)] [background-size:24px_24px]"></div>
+                <div class="absolute -top-24 -right-24 w-96 h-96 bg-brand-600/30 rounded-full blur-3xl"></div>
+                <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-eco-600/25 rounded-full blur-3xl"></div>
+
+                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
+                    <div class="grid lg:grid-cols-12 gap-10 items-center">
+                        <!-- Sol Metin & Hızlı Arama -->
+                        <div class="lg:col-span-7 space-y-6">
+                            <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-1.5 rounded-full text-xs font-semibold text-eco-400">
+                                <span class="w-2 h-2 rounded-full bg-eco-400 animate-pulse"></span>
+                                Yapay Zeka Destekli Sürdürülebilir Tedarik Zinciri Standartı
+                            </div>
+                            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+                                İşletmeniz İçin En Doğru, <span class="text-transparent bg-clip-text bg-gradient-to-r from-eco-400 to-brand-400">Şeffaf ve Sürdürülebilir</span> Tedarikçiyi Keşfedin.
+                            </h1>
+                            <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+                                SSEP; Türkiye genelinde hangi ilde hangi üreticinin olduğunu, güncel birim fiyatlarını, karbon ayak izi ve kalite skorlarını yapay zeka ile analiz ederek alıcılarla tedarikçileri tek merkezde buluşturur.
+                            </p>
+
+                            <!-- Doğrudan Çalışan Hızlı Arama Çubuğu -->
+                            <div class="bg-white p-3 rounded-2xl shadow-2xl border border-slate-200 text-navy-900">
+                                <div class="grid sm:grid-cols-12 gap-2.5 items-center">
+                                    <div class="sm:col-span-5 flex items-center gap-2.5 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200">
+                                        <i data-lucide="package-search" class="w-5 h-5 text-brand-600 shrink-0"></i>
+                                        <div class="w-full">
+                                            <label class="block text-[10px] font-bold uppercase text-slate-400">Ürün veya Tedarikçi</label>
+                                            <input id="heroSearchInput" type="text" placeholder="Örn: Kraft Koli, Güneş Paneli, CNC..." class="w-full bg-transparent text-sm font-medium focus:outline-none text-navy-900 placeholder:text-slate-400">
+                                        </div>
+                                    </div>
+                                    <div class="sm:col-span-3 flex items-center gap-2 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200">
+                                        <i data-lucide="map-pin" class="w-5 h-5 text-eco-600 shrink-0"></i>
+                                        <div class="w-full">
+                                            <label class="block text-[10px] font-bold uppercase text-slate-400">Bulunduğu İl</label>
+                                            <select id="heroCitySelect" class="w-full bg-transparent text-sm font-semibold focus:outline-none text-navy-900">
+                                                <option value="all">Tüm İller (81 İl)</option>
+                                                <option value="İstanbul">İstanbul</option>
+                                                <option value="Bursa">Bursa</option>
+                                                <option value="İzmir">İzmir</option>
+                                                <option value="Ankara">Ankara</option>
+                                                <option value="Kocaeli">Kocaeli</option>
+                                                <option value="Gaziantep">Gaziantep</option>
+                                                <option value="Kayseri">Kayseri</option>
+                                                <option value="Konya">Konya</option>
+                                                <option value="Adana">Adana</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="sm:col-span-2 flex items-center gap-2 bg-slate-50 px-3 py-2.5 rounded-xl border border-slate-200">
+                                        <div class="w-full">
+                                            <label class="block text-[10px] font-bold uppercase text-slate-400">Maks. Fiyat (TL)</label>
+                                            <input id="heroMaxPrice" type="number" placeholder="Örn: 5000" class="w-full bg-transparent text-sm font-semibold focus:outline-none text-navy-900 placeholder:text-slate-400">
+                                        </div>
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <button onclick="triggerHeroSearch()" class="w-full h-full min-h-[48px] bg-brand-700 hover:bg-brand-600 text-white font-bold text-sm rounded-xl shadow-md transition flex items-center justify-center gap-1.5">
+                                            <span>Bul</span>
+                                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Hızlı Rol Kayıt Yönlendirmeleri -->
+                            <div class="flex flex-wrap items-center gap-3 pt-1">
+                                <button onclick="openAuthModal('buyer')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+                                    <i data-lucide="Briefcase" class="w-4 h-4 text-brand-400"></i> Alıcı Olarak Kayıt Ol
+                                </button>
+                                <button onclick="openAuthModal('supplier')" class="px-4 py-2.5 rounded-xl bg-eco-600 hover:bg-eco-500 text-white text-xs sm:text-sm font-semibold shadow-lg transition flex items-center gap-2">
+                                    <i data-lucide="award" class="w-4 h-4"></i> Tedarikçi Ol & Firmanı Tanıt
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Sağ Görsel & Canlı Metrik Kartları -->
+                        <div class="lg:col-span-5 relative">
+                            <div class="relative rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-navy-800">
+                                <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1000&q=80" 
+                                     onerror="this.src='https://placehold.co/800x600/0f172a/14b8a6?text=SSEP+Tedarik+Ekosistemi'" 
+                                     alt="Sürdürülebilir Lojistik ve Üretim" 
+                                     class="w-full h-80 sm:h-96 object-cover opacity-90">
+                                <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-900/30 to-transparent"></div>
+                                
+                                <!-- Görsel Üzeri Canlı AI Kartı -->
+                                <div class="absolute bottom-4 left-4 right-4 bg-navy-900/90 backdrop-blur-md border border-white/15 p-4 rounded-xl">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-xs font-bold text-eco-400 flex items-center gap-1.5">
+                                            <i data-lucide="sparkles" class="w-4 h-4"></i> AI Akıllı Tedarikçi Eşleşmesi
+                                        </span>
+                                        <span class="text-[11px] bg-eco-500/20 text-eco-300 px-2 py-0.5 rounded font-semibold">%96 Uyum</span>
+                                    </div>
+                                    <p class="text-xs text-slate-300">ISO 14001 sertifikalı, düşük karbon ayak izine sahip yerel üreticiler maliyetinizi ortalama <strong class="text-white">%18</strong> düşürür.</p>
+                                </div>
+                            </div>
+
+                            <!-- Yüzen İstatistik Rozetleri -->
+                            <div class="grid grid-cols-3 gap-3 mt-4">
+                                <div class="bg-white/5 backdrop-blur border border-white/10 p-3.5 rounded-xl text-center">
+                                    <div class="text-xl font-extrabold text-white">81 İl</div>
+                                    <div class="text-[11px] text-slate-300 mt-0.5">Doğrulanmış Satıcı</div>
+                                </div>
+                                <div class="bg-white/5 backdrop-blur border border-white/10 p-3.5 rounded-xl text-center">
+                                    <div class="text-xl font-extrabold text-eco-400">AI Skor</div>
+                                    <div class="text-[11px] text-slate-300 mt-0.5">Şeffaf Kriter Analizi</div>
+                                </div>
+                                <div class="bg-white/5 backdrop-blur border border-white/10 p-3.5 rounded-xl text-center">
+                                    <div class="text-xl font-extrabold text-brand-400">-%32 CO₂</div>
+                                    <div class="text-[11px] text-slate-300 mt-0.5">Yeşil Tedarik Etkisi</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Platformun Çözdüğü 4 Temel Sorun (PDF Sayfa 2) -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <div class="text-center max-w-3xl mx-auto mb-12">
+                    <span class="text-xs font-bold uppercase tracking-widest text-brand-700 bg-brand-50 px-3 py-1 rounded-full">Neden SSEP?</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-3">Geleneksel Tedarik Zincirindeki 4 Kritik Sorunu Çözüyoruz</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-2">İşletmelerin sürdürülebilirlik ve verimlilik hedeflerine ulaşmasını engelleyen manuel süreçleri yapay zeka ile dijitale taşıyoruz.</p>
+                </div>
+
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Sorun 1 -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition group">
+                        <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center mb-4 group-hover:bg-brand-700 group-hover:text-white transition">
+                            <i data-lucide="eye" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-bold text-navy-900 text-lg mb-2">Şeffaflık Eksikliğine Son</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Tedarikçilerin operasyonel standartlarını, üretim kapasitelerini ve sürdürülebilirlik uygulamalarını doğrulanmış verilerle şeffafça inceleyin.</p>
+                    </div>
+                    <!-- Sorun 2 -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition group">
+                        <div class="w-12 h-12 rounded-xl bg-eco-50 text-eco-700 flex items-center justify-center mb-4 group-hover:bg-eco-600 group-hover:text-white transition">
+                            <i data-lucide="scale" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-bold text-navy-900 text-lg mb-2">Objektif Değerlendirme</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Şirketten şirkete değişen belirsiz kriterler yerine standartlaştırılmış kalite, inovasyon, teslimat ve etik puanlama sistemiyle doğru karar verin.</p>
+                    </div>
+                    <!-- Sorun 3 -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition group">
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center mb-4 group-hover:bg-amber-600 group-hover:text-white transition">
+                            <i data-lucide="clock" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-bold text-navy-900 text-lg mb-2">Zaman & Maliyet Tasarrufu</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Özellikle KOBİ'ler için yorucu ve maliyetli olan manuel tedarikçi araştırma sürecini saniyeler süren akıllı filtreleme ve canlı chat ile hızlandırın.</p>
+                    </div>
+                    <!-- Sorun 4 -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition group">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-4 group-hover:bg-emerald-600 group-hover:text-white transition">
+                            <i data-lucide="sprout" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-bold text-navy-900 text-lg mb-2">Sürdürülebilirlik Odaklılık</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Karbon ayak izi, yeşil lojistik ve sosyal sorumluluk raporlarıyla çevresel hedeflerinize ulaşın ve uluslararası rekabet gücünüzü artırın.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ekosistem & Hedef Kitle Özeti (PDF Sayfa 4-7) -->
+            <div class="bg-slate-100 border-y border-slate-200 py-16">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid lg:grid-cols-2 gap-10 items-center">
+                        <div class="space-y-5">
+                            <span class="text-xs font-bold uppercase tracking-widest text-eco-700 bg-eco-100 px-3 py-1 rounded-full">Uçtan Uca Dijital Ekosistem</span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900">Hem Alıcılar En Uygun Ürünü Bulur, Hem Tedarikçiler Türkiye'ye Açılır</h2>
+                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                                SSEP yalnızca bir listeleme dizini değildir; yapay zeka destekli öneri motoru, kapsamlı sürdürülebilirlik raporları ve SSEP Akademi eğitim paketleriyle yerel üreticileri güçlendirirken kurumsal satın alma ekiplerine tam kontrol sağlar.
+                            </p>
+                            <div class="grid sm:grid-cols-2 gap-4 pt-2">
+                                <div class="bg-white p-4 rounded-xl border border-slate-200">
+                                    <div class="font-bold text-navy-900 text-sm flex items-center gap-2">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-600"></i> KOBİ ve Büyük Şirketler
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-1">Maliyet avantajı, hızlı teklif toplama ve uluslararası standartlara tam uyum.</p>
+                                </div>
+                                <div class="bg-white p-4 rounded-xl border border-slate-200">
+                                    <div class="font-bold text-navy-900 text-sm flex items-center gap-2">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-eco-600"></i> Yerel Üretici & Tedarikçiler
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-1">Ürünlerini, il ve fiyat bilgilerini sergileyerek iş hacmini büyütme ve eğitimlerle gelişim.</p>
+                                </div>
+                                <div class="bg-white p-4 rounded-xl border border-slate-200">
+                                    <div class="font-bold text-navy-900 text-sm flex items-center gap-2">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-600"></i> Kamu Kurumları & STK'lar
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-1">Çevresel ve sosyal farkındalık projelerinde doğrulanmış yeşil tedarikçilerle iş birliği.</p>
+                                </div>
+                                <div class="bg-white p-4 rounded-xl border border-slate-200">
+                                    <div class="font-bold text-navy-900 text-sm flex items-center gap-2">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-eco-600"></i> Doğrudan B2B Chat
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-1">Aracı olmadan satıcıyla anlık mesajlaşma, numune ve sertifika talep etme imkanı.</p>
+                                </div>
+                            </div>
+                            <div class="pt-2 flex flex-wrap gap-3">
+                                <button onclick="switchPage('marketplace')" class="bg-navy-900 hover:bg-navy-800 text-white font-semibold px-6 py-3 rounded-xl text-sm shadow transition flex items-center gap-2">
+                                    <span>Tüm Tedarikçileri İncele</span>
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="switchPage('academy')" class="bg-white hover:bg-slate-50 text-navy-900 border border-slate-300 font-semibold px-6 py-3 rounded-xl text-sm transition">
+                                    Eğitim Paketlerini Gör
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Önizleme Vitrin Kartları -->
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-lg space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                                <div>
+                                    <h3 class="font-bold text-navy-900">Canlı İl & Ürün Bazlı Tedarik Özeti</h3>
+                                    <p class="text-xs text-slate-500">Anlık doğrulanmış birim fiyatlar ve SSEP skorları</p>
+                                </div>
+                                <button onclick="switchPage('marketplace')" class="text-xs font-bold text-brand-700 hover:underline">Tümünü Gör →</button>
+                            </div>
+                            <div id="homeQuickPreviewList" class="space-y-3">
+                                <!-- JS tarafından doldurulur -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 2. SAYFA: TEDARİKÇİ & ÜRÜN PAZARYERİ       -->
+        <!-- ========================================== -->
+        <section id="page-marketplace" class="page-section hidden fade-in py-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <!-- Üst Başlık & AI Akıllı Öneri Çubuğu -->
+                <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-brand-700 rounded-2xl p-6 text-white shadow-md mb-8">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 text-eco-400 text-xs font-bold uppercase tracking-wider mb-1">
+                                <i data-lucide="cpu" class="w-4 h-4"></i> AI Destekli Tedarikçi Keşif & Fiyat Karşılaştırma Motoru
+                            </div>
+                            <h1 class="text-2xl font-extrabold">Ürün, İl ve Sürdürülebilirlik Bazında Tedarikçi Bul</h1>
+                            <p class="text-xs sm:text-sm text-slate-300 mt-1">Hangi ilde hangi satıcı var, ürünü hangi fiyattan satıyor ve sürdürülebilirlik puanı kaç anında filtreleyin.</p>
+                        </div>
+                        <!-- AI Öncelik Seçici -->
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/15 p-3 rounded-xl">
+                            <span class="block text-[11px] text-slate-300 font-semibold mb-2">🤖 AI Akıllı Eşleştirme Önceliğiniz:</span>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button onclick="setAiPriority('balanced')" id="aiBtn-balanced" class="ai-prio-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-eco-500 text-white shadow-sm transition">
+                                    Dengeli (AI Önerisi)
+                                </button>
+                                <button onclick="setAiPriority('price')" id="aiBtn-price" class="ai-prio-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition">
+                                    Maliyet Odaklı (En Ucuz)
+                                </button>
+                                <button onclick="setAiPriority('eco')" id="aiBtn-eco" class="ai-prio-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition">
+                                    Düşük Karbon & Yeşil
+                                </button>
+                                <button onclick="setAiPriority('quality')" id="aiBtn-quality" class="ai-prio-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition">
+                                    En Yüksek Müşteri Puanı
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-12 gap-7 items-start">
+                    <!-- SOL FİLTRELEME PANELİ -->
+                    <aside class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5 lg:sticky lg:top-24">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <h2 class="font-bold text-navy-900 flex items-center gap-2">
+                                <i data-lucide="sliders-horizontal" class="w-4 h-4 text-brand-700"></i> Gelişmiş Filtreler
+                            </h2>
+                            <button onclick="resetFilters()" class="text-xs font-semibold text-brand-700 hover:underline">Sıfırla</button>
+                        </div>
+
+                        <!-- Kelime Arama -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Ürün veya Firma Ara</label>
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+                                <input id="filterSearch" oninput="renderMarketplace()" type="text" placeholder="Ürün, hammadde, firma..." class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                            </div>
+                        </div>
+
+                        <!-- Ürün Kategorisi -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Ürün Kategorisi</label>
+                            <select id="filterCategory" onchange="renderMarketplace()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600 font-medium">
+                                <option value="all">Tüm Kategoriler</option>
+                                <option value="Ambalaj">Sürdürülebilir Ambalaj</option>
+                                <option value="Tekstil">Ekolojik Tekstil & İplik</option>
+                                <option value="Yenilenebilir Enerji">Yenilenebilir Enerji</option>
+                                <option value="Metal & CNC">Metal İşleme & CNC</option>
+                                <option value="Biyo-Plastik">Biyo-Plastik & Kimya</option>
+                                <option value="Gıda Hammaddesi">Gıda & Tarım Hammaddesi</option>
+                                <option value="Yeşil Lojistik">Yeşil Lojistik & Palet</option>
+                            </select>
+                        </div>
+
+                        <!-- İl (Şehir) Seçimi -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Satıcının Bulunduğu İl</label>
+                            <select id="filterCity" onchange="renderMarketplace()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600 font-medium">
+                                <option value="all">Tüm İller</option>
+                                <option value="İstanbul">İstanbul</option>
+                                <option value="Bursa">Bursa</option>
+                                <option value="İzmir">İzmir</option>
+                                <option value="Ankara">Ankara</option>
+                                <option value="Kocaeli">Kocaeli</option>
+                                <option value="Gaziantep">Gaziantep</option>
+                                <option value="Kayseri">Kayseri</option>
+                                <option value="Konya">Konya</option>
+                                <option value="Adana">Adana</option>
+                            </select>
+                        </div>
+
+                        <!-- Fiyat Aralığı (Min - Maks TL) -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Birim Fiyat Aralığı (TL)</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input id="filterMinPrice" oninput="renderMarketplace()" type="number" min="0" placeholder="Min TL" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                                <input id="filterMaxPrice" oninput="renderMarketplace()" type="number" min="0" placeholder="Maks TL" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                            </div>
+                        </div>
+
+                        <!-- Minimum Sürdürülebilirlik Skoru -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Min. Sürdürülebilirlik Skoru</label>
+                            <select id="filterMinEco" onchange="renderMarketplace()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600 font-medium">
+                                <option value="0">Tümü (0 - 100)</option>
+                                <option value="75">75+ (İyi Seviye)</option>
+                                <option value="85">85+ (Yüksek Yeşil Standart)</option>
+                                <option value="90">90+ (Sektör Lideri)</option>
+                            </select>
+                        </div>
+
+                        <!-- Sertifika Filtreleri -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-2">Doğrulanmış Sertifikalar</label>
+                            <div class="space-y-2 text-xs text-slate-700">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" value="ISO 14001" onchange="renderMarketplace()" class="cert-checkbox rounded text-eco-600 focus:ring-eco-500">
+                                    <span>ISO 14001 (Çevre Yönetimi)</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" value="ISO 9001" onchange="renderMarketplace()" class="cert-checkbox rounded text-eco-600 focus:ring-eco-500">
+                                    <span>ISO 9001 (Kalite Yönetimi)</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" value="Karbon Nötr" onchange="renderMarketplace()" class="cert-checkbox rounded text-eco-600 focus:ring-eco-500">
+                                    <span>Karbon Nötr Üretim</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" value="Sıfır Atık" onchange="renderMarketplace()" class="cert-checkbox rounded text-eco-600 focus:ring-eco-500">
+                                    <span>Sıfır Atık Belgesi</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" value="Yeşil Lojistik" onchange="renderMarketplace()" class="cert-checkbox rounded text-eco-600 focus:ring-eco-500">
+                                    <span>Yeşil Lojistik Sertifikası</span>
+                                </label>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <!-- SAĞ ÜRÜN & TEDARİKÇİ LİSTESİ -->
+                    <div class="lg:col-span-9 space-y-5">
+                        <!-- Sonuç Sayısı & Sıralama Barı -->
+                        <div class="bg-white rounded-2xl border border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+                            <div class="text-sm text-slate-600">
+                                Toplam <strong id="marketplaceCount" class="text-navy-900 font-extrabold">0</strong> tedarikçi ve ürün listeleniyor
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label class="text-xs font-bold text-slate-500">Sırala:</label>
+                                <select id="sortSelect" onchange="renderMarketplace()" class="text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-brand-600">
+                                    <option value="ai">AI En Uygun Eşleşme</option>
+                                    <option value="price_asc">En Düşük Birim Fiyat (TL)</option>
+                                    <option value="price_desc">En Yüksek Birim Fiyat (TL)</option>
+                                    <option value="eco_desc">En Yüksek Sürdürülebilirlik Skoru</option>
+                                    <option value="rating_desc">En Yüksek Müşteri Puanı</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- İl Bazlı Hızlı Özet Hapları -->
+                        <div id="cityQuickPills" class="flex items-center gap-2 overflow-x-auto pb-1">
+                            <!-- JS ile illerdeki satıcı sayıları -->
+                        </div>
+
+                        <!-- Tedarikçi & Ürün Kartları Grid -->
+                        <div id="marketplaceGrid" class="grid md:grid-cols-2 gap-5">
+                            <!-- JS tarafından doldurulur -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 3. SAYFA: ALICI ÖZEL YÖNETİM PANELİ        -->
+        <!-- ========================================== -->
+        <section id="page-buyer-dashboard" class="page-section hidden fade-in py-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
+                <!-- Üst Karşılama -->
+                <div class="bg-navy-900 rounded-2xl p-6 sm:p-8 text-white flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-brand-500/20 text-brand-300 border border-brand-400/30 px-3 py-1 rounded-full mb-2">
+                            <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Alıcı (Müşteri) Yönetim Menüsü
+                        </span>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold" id="buyerDashTitle">Hoş Geldiniz, Anadolu Kurumsal A.Ş.</h1>
+                        <p class="text-slate-300 text-sm mt-1" id="buyerDashSubtitle">Konum: İstanbul • Ölçek: Kurumsal Şirket • Odak: Sürdürülebilir Ambalaj & Hammadde</p>
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="switchPage('marketplace')" class="bg-eco-600 hover:bg-eco-500 text-white font-semibold px-4 py-2.5 rounded-xl text-sm shadow transition flex items-center gap-2">
+                            <i data-lucide="search" class="w-4 h-4"></i> Yeni Tedarikçi Bul
+                        </button>
+                        <button onclick="switchPage('chat')" class="bg-white/10 hover:bg-white/20 text-white border border-white/15 font-semibold px-4 py-2.5 rounded-xl text-sm transition flex items-center gap-2">
+                            <i data-lucide="message-square" class="w-4 h-4"></i> Satıcı Mesajlarım
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KPI Kartları -->
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase">
+                            <span>Kayıtlı Tedarikçilerim</span>
+                            <i data-lucide="bookmark-check" class="w-5 h-5 text-brand-600"></i>
+                        </div>
+                        <div class="text-3xl font-extrabold text-navy-900 mt-2" id="kpiSavedCount">3</div>
+                        <p class="text-xs text-eco-600 font-medium mt-1">Tüm sertifikaları doğrulandı</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase">
+                            <span>Aktif Teklif (RFQ) & Chat</span>
+                            <i data-lucide="file-Spreadsheet" class="w-5 h-5 text-amber-600"></i>
+                        </div>
+                        <div class="text-3xl font-extrabold text-navy-900 mt-2" id="kpiRfqCount">4</div>
+                        <p class="text-xs text-slate-500 mt-1">2 satıcıdan yeni fiyat yanıtı var</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase">
+                            <span>Tedarik Zinciri Yeşil Skoru</span>
+                            <i data-lucide="leaf" class="w-5 h-5 text-eco-600"></i>
+                        </div>
+                        <div class="text-3xl font-extrabold text-eco-600 mt-2">89 / 100</div>
+                        <p class="text-xs text-slate-500 mt-1">Sektör ortalamasının %24 üzerinde</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase">
+                            <span>Tahmini Karbon Tasarrufu</span>
+                            <i data-lucide="wind" class="w-5 h-5 text-emerald-600"></i>
+                        </div>
+                        <div class="text-3xl font-extrabold text-navy-900 mt-2">14.2 Ton</div>
+                        <p class="text-xs text-emerald-600 font-medium mt-1">Son 6 aylık yeşil tedarik etkisi</p>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-12 gap-7">
+                    <!-- AI Tarafından Alıcıya Önerilen En Uygun Tedarikçiler -->
+                    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                                    <i data-lucide="sparkles" class="w-5 h-5 text-eco-600"></i> AI Tarafından Şirketinize Önerilen Tedarikçiler
+                                </h2>
+                                <p class="text-xs text-slate-500">Sektörünüz, bütçeniz ve sürdürülebilirlik hedeflerinize göre en yüksek uyumlu üreticiler</p>
+                            </div>
+                            <button onclick="switchPage('marketplace')" class="text-xs font-bold text-brand-700 hover:underline">Tümünü Filtrele</button>
+                        </div>
+                        <div id="buyerAiRecommendations" class="space-y-3">
+                            <!-- JS ile doldurulur -->
+                        </div>
+                    </div>
+
+                    <!-- Sağ Sütun: Favori Tedarikçiler & Eğitim İlerlemesi -->
+                    <div class="lg:col-span-5 space-y-6">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+                            <h3 class="font-bold text-navy-900 flex items-center gap-2">
+                                <i data-lucide="heart" class="w-4 h-4 text-rose-500"></i> Kaydedilen (Favori) Tedarikçilerim
+                            </h3>
+                            <div id="buyerSavedList" class="space-y-3">
+                                <!-- JS ile doldurulur -->
+                            </div>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-brand-50 to-eco-50 rounded-2xl border border-brand-100 p-6 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase text-brand-700">Müşteri Eğitim Durumu</span>
+                                <span class="text-xs font-extrabold text-eco-700">%65 Tamamlandı</span>
+                            </div>
+                            <h4 class="font-bold text-navy-900 text-sm">Sürdürülebilir Tedarikçi Seçimi & Şeffaflık Sertifikası</h4>
+                            <div class="w-full bg-white rounded-full h-2.5 overflow-hidden border border-slate-200">
+                                <div class="bg-eco-600 h-2.5 rounded-full" style="width: 65%"></div>
+                            </div>
+                            <p class="text-xs text-slate-600">Satın alma ekibinizin karbon ayak izi okuryazarlığını artırmak için kalan 2 modülü tamamlayın.</p>
+                            <button onclick="switchPage('academy'); switchAcademyTab('customer')" class="text-xs font-bold text-brand-700 hover:underline flex items-center gap-1">
+                                Eğitime Devam Et <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 4. SAYFA: TEDARİKÇİ ÖZEL YÖNETİM PANELİ    -->
+        <!-- ========================================== -->
+        <section id="page-supplier-dashboard" class="page-section hidden fade-in py-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
+                <!-- Üst Tedarikçi Karşılama -->
+                <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-eco-700 rounded-2xl p-6 sm:p-8 text-white flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-white/15 text-eco-300 px-3 py-1 rounded-full mb-2">
+                            <i data-lucide="factory" class="w-3.5 h-3.5"></i> Tedarikçi (Satıcı) Vitrin & Ürün Yönetim Menüsü
+                        </span>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold" id="supplierDashTitle">EkoPak Ambalaj Sanayi A.Ş.</h1>
+                        <p class="text-slate-200 text-sm mt-1" id="supplierDashSubtitle">Merkez İl: Bursa • SSEP Sürdürülebilirlik Skoru: 94/100 • Doğrulanmış Üretici</p>
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="document.getElementById('newProductFormCard').scrollIntoView({behavior:'smooth'})" class="bg-white text-navy-900 hover:bg-slate-100 font-bold px-4 py-2.5 rounded-xl text-sm shadow transition flex items-center gap-2">
+                            <i data-lucide="plus-circle" class="w-4 h-4 text-eco-600"></i> Yeni Ürün & Fiyat Ekle
+                        </button>
+                        <button onclick="switchPage('chat')" class="bg-navy-950/60 hover:bg-navy-950 text-white border border-white/20 font-semibold px-4 py-2.5 rounded-xl text-sm transition flex items-center gap-2">
+                            <i data-lucide="inbox" class="w-4 h-4"></i> Müşteri Talepleri (Chat)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tedarikçi Performans ve Sürdürülebilirlik Karnesi -->
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="text-xs font-bold uppercase text-slate-500">Yayındaki Ürünlerim</div>
+                        <div class="text-3xl font-extrabold text-navy-900 mt-2" id="supplierProductCount">2</div>
+                        <p class="text-xs text-eco-600 font-medium mt-1">Pazaryerinde aktif sergileniyor</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="text-xs font-bold uppercase text-slate-500">Sürdürülebilirlik Puanım</div>
+                        <div class="text-3xl font-extrabold text-eco-600 mt-2" id="supplierEcoScoreDisplay">94 / 100</div>
+                        <p class="text-xs text-slate-500 mt-1">AI aramalarında üst sırada çıkıyorsunuz</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="text-xs font-bold uppercase text-slate-500">Profil Görüntülenme</div>
+                        <div class="text-3xl font-extrabold text-navy-900 mt-2">1,420</div>
+                        <p class="text-xs text-brand-600 font-medium mt-1">Bu ay +28% kurumsal alıcı ziyareti</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="text-xs font-bold uppercase text-slate-500">Müşteri Memnuniyeti</div>
+                        <div class="text-3xl font-extrabold text-amber-500 mt-2">4.9 ★</div>
+                        <p class="text-xs text-slate-500 mt-1">38 doğrulanmış alıcı değerlendirmesi</p>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-12 gap-7">
+                    <!-- SOL: Firma Tanıtım Yönetimi & Yeni Ürün Ekleme -->
+                    <div class="lg:col-span-5 space-y-6">
+                        <!-- Firma Tanıtım Kartı -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <h2 class="font-bold text-navy-900 flex items-center gap-2">
+                                    <i data-lucide="building" class="w-4 h-4 text-brand-700"></i> Firma Tanıtım & Vitrin Bilgilerim
+                                </h2>
+                                <span class="text-[11px] bg-eco-50 text-eco-700 px-2 py-0.5 rounded font-semibold">Canlı Profil</span>
+                            </div>
+                            <form onsubmit="saveSupplierProfile(event)" class="space-y-3.5">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Tedarikçi Firma Adı</label>
+                                    <input id="supProfName" type="text" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600 font-semibold">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Üretim İli</label>
+                                        <select id="supProfCity" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600 font-medium">
+                                            <option value="Bursa">Bursa</option>
+                                            <option value="İstanbul">İstanbul</option>
+                                            <option value="İzmir">İzmir</option>
+                                            <option value="Ankara">Ankara</option>
+                                            <option value="Kocaeli">Kocaeli</option>
+                                            <option value="Gaziantep">Gaziantep</option>
+                                            <option value="Kayseri">Kayseri</option>
+                                            <option value="Konya">Konya</option>
+                                            <option value="Adana">Adana</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Sertifikalar (Virgülle)</label>
+                                        <input id="supProfCerts" type="text" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Kurumsal Tanıtım & Sürdürülebilirlik Vizyonu</label>
+                                    <textarea id="supProfBio" rows="3" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600"></textarea>
+                                </div>
+                                <button type="submit" class="w-full bg-navy-900 hover:bg-navy-800 text-white font-semibold py-2.5 rounded-xl text-sm transition">
+                                    Firma Tanıtım Bilgilerini Güncelle
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- AI Sürdürülebilirlik Gelişim Önerisi -->
+                        <div class="bg-eco-50 border border-eco-200 rounded-2xl p-5 space-y-3">
+                            <div class="flex items-center gap-2 text-eco-800 font-bold text-sm">
+                                <i data-lucide="bot" class="w-5 h-5 text-eco-600"></i> SSEP AI Tedarikçi Gelişim Tavsiyesi
+                            </div>
+                            <p class="text-xs text-slate-700 leading-relaxed">
+                                Sürdürülebilirlik puanınızı <strong>94'ten 98'e</strong> çıkarmak ve kurumsal alıcı aramalarında %40 daha fazla teklif almak için <em>"Sürdürülebilir Tedarik Zinciri & Yeşil Lojistik"</em> eğitim modülünü tamamlayarak sertifikanızı profilinize ekleyebilirsiniz.
+                            </p>
+                            <button onclick="switchPage('academy'); switchAcademyTab('supplier')" class="bg-eco-600 hover:bg-eco-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition">
+                                Tedarikçi Eğitimlerine Git →
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- SAĞ: Ürünlerim & Fiyatlarım + Yeni Ürün Ekleme Formu -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <!-- Mevcut Ürünlerim -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <div>
+                                    <h2 class="font-bold text-navy-900 text-lg">Satıştaki Ürünlerim & Birim Fiyatlarım</h2>
+                                    <p class="text-xs text-slate-500">Buradan güncellediğiniz fiyatlar ve ürünler anında tüm alıcıların ekranına yansır.</p>
+                                </div>
+                            </div>
+                            <div id="supplierOwnProductsList" class="space-y-3">
+                                <!-- JS ile doldurulur -->
+                            </div>
+                        </div>
+
+                        <!-- Yeni Ürün ve Fiyat Ekleme Formu -->
+                        <div id="newProductFormCard" class="bg-white rounded-2xl border-2 border-brand-100 p-6 shadow-sm space-y-4">
+                            <div class="border-b border-slate-100 pb-3">
+                                <h3 class="font-bold text-navy-900 text-lg flex items-center gap-2">
+                                    <i data-lucide="package-plus" class="w-5 h-5 text-brand-700"></i> Pazaryerine Yeni Ürün & Fiyat Ekle
+                                </h3>
+                                <p class="text-xs text-slate-500">Eklediğiniz ürün anında "Tedarikçi & Ürün Bul" sayfasında il ve fiyat bilgisiyle yayınlanır.</p>
+                            </div>
+                            <form onsubmit="addNewSupplierProduct(event)" class="grid sm:grid-cols-2 gap-4">
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Ürün / Hizmet Adı *</label>
+                                    <input id="newProdTitle" type="text" required placeholder="Örn: %100 Geri Dönüştürülmüş Endüstriyel Streç Film" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Ürün Kategorisi *</label>
+                                    <select id="newProdCategory" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                                        <option value="Ambalaj">Sürdürülebilir Ambalaj</option>
+                                        <option value="Tekstil">Ekolojik Tekstil & İplik</option>
+                                        <option value="Yenilenebilir Enerji">Yenilenebilir Enerji</option>
+                                        <option value="Metal & CNC">Metal İşleme & CNC</option>
+                                        <option value="Biyo-Plastik">Biyo-Plastik & Kimya</option>
+                                        <option value="Gıda Hammaddesi">Gıda & Tarım Hammaddesi</option>
+                                        <option value="Yeşil Lojistik">Yeşil Lojistik & Palet</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Sevk Edilecek İl *</label>
+                                    <select id="newProdCity" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                                        <option value="Bursa">Bursa</option>
+                                        <option value="İstanbul">İstanbul</option>
+                                        <option value="İzmir">İzmir</option>
+                                        <option value="Ankara">Ankara</option>
+                                        <option value="Kocaeli">Kocaeli</option>
+                                        <option value="Gaziantep">Gaziantep</option>
+                                        <option value="Kayseri">Kayseri</option>
+                                        <option value="Konya">Konya</option>
+                                        <option value="Adana">Adana</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Birim Satış Fiyatı (TL) *</label>
+                                    <input id="newProdPrice" type="number" min="1" step="0.5" required placeholder="Örn: 185" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Birim</label>
+                                        <select id="newProdUnit" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                                            <option value="Adet">Adet</option>
+                                            <option value="Kg">Kg</option>
+                                            <option value="Rulo">Rulo</option>
+                                            <option value="Metre">Metre</option>
+                                            <option value="Ton">Ton</option>
+                                            <option value="Paket">Paket</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Min. Sipariş</label>
+                                        <input id="newProdMinOrder" type="text" value="100 Adet" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                                    </div>
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Ürün Görsel Teması Seçin</label>
+                                    <select id="newProdImage" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                                        <option value="https://images.unsplash.com/photo-1607166452427-7e4477079cb9?auto=format&fit=crop&w=800&q=80">Endüstriyel Koli & Ekolojik Ambalaj</option>
+                                        <option value="https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=800&q=80">Güneş Paneli & Enerji Sistemleri</option>
+                                        <option value="https://images.unsplash.com/photo-1565043589221-1a6fd9ae45c7?auto=format&fit=crop&w=800&q=80">CNC Metal & Hassas Üretim</option>
+                                        <option value="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=800&q=80">Organik Tekstil & Kumaş</option>
+                                        <option value="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80">Yeşil Lojistik & Depolama</option>
+                                    </select>
+                                </div>
+                                <div class="sm:col-span-2 pt-1">
+                                    <button type="submit" class="w-full bg-brand-700 hover:bg-brand-600 text-white font-bold py-3 rounded-xl text-sm shadow-md transition flex items-center justify-center gap-2">
+                                        <i data-lucide="check-circle" class="w-4 h-4"></i> Ürünü Kaydet ve Pazaryerinde Yayınla
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 5. SAYFA: ALICI - SATICI CANLI CHAT        -->
+        <!-- ========================================== -->
+        <section id="page-chat" class="page-section hidden fade-in py-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-navy-900 flex items-center gap-2">
+                            <i data-lucide="messages-square" class="w-6 h-6 text-brand-700"></i> Alıcı & Satıcı Doğrudan İletişim ve Teklif Merkezi
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-500">Tedarikçilerle birim fiyat, toplu iskonto, numune ve sürdürülebilirlik sertifikalarını anlık görüşün.</p>
+                    </div>
+                    <button onclick="switchPage('marketplace')" class="text-xs font-bold text-brand-700 bg-brand-50 border border-brand-200 px-3.5 py-2 rounded-xl hover:bg-brand-100 transition">
+                        + Başka Tedarikçi Seç
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden grid md:grid-cols-12 min-h-[580px]">
+                    <!-- Sol: Konuşulan Firmalar Listesi -->
+                    <div class="md:col-span-4 border-r border-slate-200 flex flex-col bg-slate-50/60">
+                        <div class="p-4 border-b border-slate-200 bg-white">
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                                <input id="chatSearchInput" oninput="renderChatContacts()" type="text" placeholder="Firma veya il ara..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                            </div>
+                        </div>
+                        <div id="chatContactsList" class="divide-y divide-slate-200/70 overflow-y-auto max-h-[500px]">
+                            <!-- JS ile doldurulur -->
+                        </div>
+                    </div>
+
+                    <!-- Sağ: Aktif Sohbet Penceresi -->
+                    <div class="md:col-span-8 flex flex-col justify-between bg-white">
+                        <!-- Sohbet Üst Başlığı -->
+                        <div id="chatHeader" class="p-4 sm:px-6 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-white">
+                            <!-- JS ile doldurulur -->
+                        </div>
+
+                        <!-- Mesaj Geçmişi -->
+                        <div id="chatMessagesArea" class="flex-grow p-4 sm:p-6 space-y-4 overflow-y-auto max-h-[370px] bg-slate-50/70">
+                            <!-- JS ile doldurulur -->
+                        </div>
+
+                        <!-- Hızlı Teklif Butonları & Mesaj Yazma Alanı -->
+                        <div class="p-4 border-t border-slate-200 bg-white space-y-3">
+                            <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                                <span class="text-[11px] font-bold text-slate-400 shrink-0">Hızlı İlet:</span>
+                                <button onclick="sendQuickChatMessage('Merhaba, bu ürününüz için 1.000 birimlik güncel toplu fiyat teklifinizi paylaşabilir misiniz?')" class="shrink-0 text-xs font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200 px-3 py-1.5 rounded-lg transition">
+                                    💰 Güncel Fiyat Teklifi İste
+                                </button>
+                                <button onclick="sendQuickChatMessage('Kalite kontrol departmanımız için ürün numunesi gönderebilir misiniz?')" class="shrink-0 text-xs font-semibold bg-eco-50 text-eco-700 hover:bg-eco-100 border border-eco-200 px-3 py-1.5 rounded-lg transition">
+                                    📦 Numune Talep Et
+                                </button>
+                                <button onclick="sendQuickChatMessage('Güncel ISO 14001 ve karbon ayak izi sürdürülebilirlik raporunuzu paylaşır mısınız?')" class="shrink-0 text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 px-3 py-1.5 rounded-lg transition">
+                                    📄 ISO & Yeşil Sertifika İste
+                                </button>
+                                <button onclick="sendQuickChatMessage('Bulunduğumuz ile ortalama sevkiyat süreniz ve lojistik şartlarınız nedir?')" class="shrink-0 text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 px-3 py-1.5 rounded-lg transition">
+                                    🚚 Teslimat Süresi Sor
+                                </button>
+                            </div>
+
+                            <form onsubmit="handleChatSubmit(event)" class="flex items-center gap-2.5">
+                                <input id="chatMessageInput" type="text" placeholder="Satıcıya mesajınızı veya teklif talebinizi yazın..." class="flex-grow px-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                                <button type="submit" class="bg-brand-700 hover:bg-brand-600 text-white font-bold px-5 py-3 rounded-xl text-sm shadow transition flex items-center gap-2 shrink-0">
+                                    <span>Gönder</span>
+                                    <i data-lucide="send" class="w-4 h-4"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 6. SAYFA: SSEP AKADEMİ (EĞİTİM PAKETLERİ)  -->
+        <!-- ========================================== -->
+        <section id="page-academy" class="page-section hidden fade-in py-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+                <!-- Üst Başlık -->
+                <div class="text-center max-w-3xl mx-auto space-y-3">
+                    <span class="text-xs font-bold uppercase tracking-widest text-eco-700 bg-eco-100 px-3.5 py-1 rounded-full">SSEP Akademi & Sertifika Merkezi</span>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold text-navy-900">Tedarikçiler ve Müşteriler İçin Gelişim Eğitim Paketleri</h1>
+                    <p class="text-slate-600 text-sm sm:text-base">Tedarik zinciri verimliliğini, yeşil dönüşümü ve kalite yönetimini artırmak için rolünüze özel hazırlanmış sertifikalı eğitim programları.</p>
+                </div>
+
+                <!-- Sekme Seçici: Tedarikçi Eğitimleri vs Müşteri Eğitimleri (PDF Sayfa 9 & 10) -->
+                <div class="flex justify-center">
+                    <div class="inline-flex bg-slate-200/80 p-1.5 rounded-2xl border border-slate-300/60">
+                        <button id="acadTabSupplier" onclick="switchAcademyTab('supplier')" class="px-6 py-3 rounded-xl text-sm font-bold transition bg-navy-900 text-white shadow">
+                            🏭 Tedarikçilere Yönelik Eğitimler (4 Paket)
+                        </button>
+                        <button id="acadTabCustomer" onclick="switchAcademyTab('customer')" class="px-6 py-3 rounded-xl text-sm font-bold transition text-slate-700 hover:text-navy-900">
+                            🏢 Müşterilere / Alıcılara Yönelik Eğitimler (4 Paket)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Eğitim Kartları Grid -->
+                <div id="academyCoursesGrid" class="grid md:grid-cols-2 gap-6">
+                    <!-- JS tarafından doldurulur -->
+                </div>
+
+                <!-- Eğitimlerin Genel Yapısı (PDF Sayfa 11) -->
+                <div class="bg-navy-900 text-white rounded-3xl p-8 lg:p-10 shadow-xl">
+                    <div class="text-center max-w-2xl mx-auto mb-8">
+                        <h2 class="text-2xl font-extrabold">Eğitimlerin Genel Yapısı ve Öğrenme Formatları</h2>
+                        <p class="text-slate-300 text-sm mt-1">İş süreçlerinizi aksatmadan esnek, etkileşimli ve uluslararası geçerliliğe sahip sertifikalı modüllerle ilerleyin.</p>
+                    </div>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                        <div class="bg-white/10 border border-white/10 p-5 rounded-2xl text-center space-y-2">
+                            <div class="w-11 h-11 mx-auto rounded-xl bg-brand-500/20 text-brand-300 flex items-center justify-center">
+                                <i data-lucide="video" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="font-bold text-sm">Canlı Webinarlar</h3>
+                            <p class="text-xs text-slate-300">Uzman eğitmenlerle canlı dersler ve soru-cevap oturumları.</p>
+                        </div>
+                        <div class="bg-white/10 border border-white/10 p-5 rounded-2xl text-center space-y-2">
+                            <div class="w-11 h-11 mx-auto rounded-xl bg-eco-500/20 text-eco-300 flex items-center justify-center">
+                                <i data-lucide="play-circle" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="font-bold text-sm">Eğitim Videoları</h3>
+                            <p class="text-xs text-slate-300">Hızlı ve pratik öğrenme için hazırlanmış odaklı video serileri.</p>
+                        </div>
+                        <div class="bg-white/10 border border-white/10 p-5 rounded-2xl text-center space-y-2">
+                            <div class="w-11 h-11 mx-auto rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center">
+                                <i data-lucide="layers" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="font-bold text-sm">Modüler Eğitim</h3>
+                            <p class="text-xs text-slate-300">Farklı uzmanlık konularına ayrılmış adım adım kısa modüller.</p>
+                        </div>
+                        <div class="bg-white/10 border border-white/10 p-5 rounded-2xl text-center space-y-2">
+                            <div class="w-11 h-11 mx-auto rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center">
+                                <i data-lucide="users" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="font-bold text-sm">Tartışma Grupları</h3>
+                            <p class="text-xs text-slate-300">Sektör profesyonelleriyle çevrimiçi topluluk ve deneyim paylaşımı.</p>
+                        </div>
+                        <div class="bg-white/10 border border-white/10 p-5 rounded-2xl text-center space-y-2">
+                            <div class="w-11 h-11 mx-auto rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
+                                <i data-lucide="award" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="font-bold text-sm">Sertifika Programı</h3>
+                            <p class="text-xs text-slate-300">Tamamlanan eğitimler sonunda SSEP profilinde görünen resmi sertifika.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 7. SAYFA: ABONELİK PAKETLERİ (PDF Sayfa 12)-->
+        <!-- ========================================== -->
+        <section id="page-pricing" class="page-section hidden fade-in py-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+                <div class="text-center max-w-3xl mx-auto space-y-3">
+                    <span class="text-xs font-bold uppercase tracking-widest text-brand-700 bg-brand-50 px-3.5 py-1 rounded-full">Şeffaf & Erişilebilir Üyelik</span>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold text-navy-900">İşletmenize Uygun SSEP Abonelik Paketini Seçin</h1>
+                    <p class="text-slate-600 text-sm sm:text-base">Yeni katılan hem tedarikçiler hem de kurumsal alıcılar için 3 ay ücretsiz başlangıç avantajı.</p>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-8 items-stretch">
+                    <!-- Paket 1: Starter (Free Plan) -->
+                    <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm flex flex-col justify-between">
+                        <div class="space-y-5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider bg-slate-100 text-slate-700 px-3 py-1 rounded-full">Başlangıç</span>
+                                <span class="text-xs font-semibold text-eco-600">3 Ay Ücretsiz</span>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-extrabold text-navy-900">Starter Plan</h3>
+                                <div class="mt-2 flex items-baseline gap-1">
+                                    <span class="text-4xl font-extrabold text-navy-900">0 TL</span>
+                                    <span class="text-sm text-slate-500">/ İlk 3 Ay</span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-2">Yeni tedarikçiler ve müşterilerin sistemi tanıması ve temel özelliklere erişmesi için.</p>
+                            </div>
+                            <ul class="space-y-3 text-sm text-slate-700 border-t border-slate-100 pt-5">
+                                <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-eco-600 shrink-0 mt-0.5"></i><span>Platformun temel arama ve filtreleme özelliklerine tam erişim</span></li>
+                                <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-eco-600 shrink-0 mt-0.5"></i><span>Tedarikçi firma ve ürün vitrini oluşturma</span></li>
+                                <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-eco-600 shrink-0 mt-0.5"></i><span>İl ve birim fiyat bazlı tedarikçi listeleme</span></li>
+                                <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-eco-600 shrink-0 mt-0.5"></i><span>Temel SSEP Akademi tanıtım videoları</span></li>
+                            </ul>
+                        </div>
+                        <button onclick="selectPlan('Starter (3 Ay Ücretsiz)')" class="mt-8 w-full py-3.5 rounded-xl border-2 border-navy-900 text-navy-900 hover:bg-navy-900 hover:text-white font-bold text-sm transition">
+                            Ücretsiz Başla
+                        </button>
+                    </div>
+
+                    <!-- Paket 2: Basic Package (Monthly 199 TL) -->
+                    <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-md flex flex-col justify-between">
+                        <div class="space-y-5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider bg-brand-50 text-brand-700 px-3 py-1 rounded-full">KOBİ Dostu</span>
+                                <span class="text-xs font-semibold text-slate-500">Aylık Plan</span>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-extrabold text-navy-900">Basic Paket</h3>
+                                <div class="mt-2 flex items-baseline gap-1">
+                                    <span class="text-4xl font-extrabold text-navy-900">199 TL</span>
+                                    <span class="text-sm text-slate-500">/ Aylık</span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-2">Düzenli tedarikçi araştırması yapan büyüyen işletmeler için ideal paket.</p>
+                            </div>
+                            <ul class="space-y-3 text-sm text-slate-700 border-t border-slate-100 pt-5">
+                                <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i><span>Standart kriter değerlendirme aracına erişim</span></li>
+                                <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i><span>Aylık <strong>5 tedarikçi ile doğrudan iletişim</strong> (Chat & Teklif) hakkı</span></li>
+                                <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i><span>Tedarikçi puanlama ve temel raporlama araçlarına erişim</span></li>
+                                <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i><span>Müşteri ve tedarikçi değerlendirme notlarını görüntüleme</span></li>
+                            </ul>
+                        </div>
+                        <button onclick="selectPlan('Basic Paket (199 TL/Ay)')" class="mt-8 w-full py-3.5 rounded-xl bg-brand-700 hover:bg-brand-600 text-white font-bold text-sm shadow transition">
+                            Basic Pakete Geç
+                        </button>
+                    </div>
+
+                    <!-- Paket 3: Professional Package (Monthly 499 TL) -->
+                    <div class="bg-navy-900 text-white rounded-3xl border-2 border-eco-500 p-8 shadow-2xl flex flex-col justify-between relative">
+                        <div class="absolute -top-3.5 right-6 bg-eco-500 text-white text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-1 rounded-full shadow">
+                            En Çok Tercih Edilen
+                        </div>
+                        <div class="space-y-5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider bg-white/10 text-eco-300 px-3 py-1 rounded-full">Kurumsal Tam Yetki</span>
+                                <span class="text-xs font-semibold text-eco-400">AI + Tam Rapor</span>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-extrabold">Professional Paket</h3>
+                                <div class="mt-2 flex items-baseline gap-1">
+                                    <span class="text-4xl font-extrabold text-eco-400">499 TL</span>
+                                    <span class="text-sm text-slate-300">/ Aylık</span>
+                                </div>
+                                <p class="text-xs text-slate-300 mt-2">Sınırsız tedarik ağı, detaylı karbon raporları ve eğitim indirimi arayan profesyonel ekipler için.</p>
+                            </div>
+                            <ul class="space-y-3 text-sm text-slate-200 border-t border-white/10 pt-5">
+                                <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-eco-400 shrink-0 mt-0.5"></i><span><strong>Sınırsız tedarikçi iletişimi</strong> ve canlı teklif toplama</span></li>
+                                <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-eco-400 shrink-0 mt-0.5"></i><span>Gelişmiş AI analiz ve karbon sürdürülebilirlik raporları</span></li>
+                                <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-eco-400 shrink-0 mt-0.5"></i><span>SSEP Akademi eğitim paketlerinde <strong>%30 indirim</strong></span></li>
+                                <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-eco-400 shrink-0 mt-0.5"></i><span>Şeffaflık, etik ve inovasyon kriterlerini detaylı inceleme fırsatı</span></li>
+                            </ul>
+                        </div>
+                        <button onclick="selectPlan('Professional Paket (499 TL/Ay)')" class="mt-8 w-full py-3.5 rounded-xl bg-eco-500 hover:bg-eco-400 text-navy-950 font-extrabold text-sm shadow-lg transition">
+                            Professional Paketi Başlat
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- KURUMSAL ALT BİLGİ (FOOTER) -->
+    <footer class="bg-navy-950 text-slate-400 border-t border-slate-800 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2.5 text-white">
+                        <div class="w-9 h-9 rounded-lg bg-eco-600 flex items-center justify-center">
+                            <i data-lucide="leaf" class="w-5 h-5 text-white"></i>
+                        </div>
+                        <span class="text-lg font-extrabold tracking-tight">SSEP</span>
+                    </div>
+                    <p class="text-xs leading-relaxed text-slate-400">
+                        Sustainable Supplier Evaluation Platform. İş dünyasında tedarik zinciri yönetimini daha verimli, şeffaf ve sürdürülebilir hale getiren yapay zeka destekli B2B standartı.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold text-sm mb-3">Platform Modülleri</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li><button onclick="switchPage('marketplace')" class="hover:text-white transition">Tedarikçi & Ürün Arama</button></li>
+                        <li><button onclick="switchPage('buyer-dashboard')" class="hover:text-white transition">Alıcı Yönetim Paneli</button></li>
+                        <li><button onclick="switchPage('supplier-dashboard')" class="hover:text-white transition">Tedarikçi Vitrin Yönetimi</button></li>
+                        <li><button onclick="switchPage('chat')" class="hover:text-white transition">Alıcı - Satıcı Canlı Chat</button></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold text-sm mb-3">Gelişim & Üyelik</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li><button onclick="switchPage('academy'); switchAcademyTab('supplier')" class="hover:text-white transition">Tedarikçi Eğitim Paketleri</button></li>
+                        <li><button onclick="switchPage('academy'); switchAcademyTab('customer')" class="hover:text-white transition">Müşteri Eğitim Paketleri</button></li>
+                        <li><button onclick="switchPage('pricing')" class="hover:text-white transition">Abonelik Paketleri (Starter / Pro)</button></li>
+                        <li><button onclick="openAuthModal('supplier')" class="hover:text-white transition">Yeni Tedarikçi Kaydı</button></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold text-sm mb-3">Proje Ekibi & Vizyon</h4>
+                    <ul class="space-y-1.5 text-xs text-slate-300">
+                        <li class="flex items-center gap-2"><i data-lucide="user-check" class="w-3.5 h-3.5 text-eco-400"></i> Yıldıray Yürek</li>
+                        <li class="flex items-center gap-2"><i data-lucide="user-check" class="w-3.5 h-3.5 text-eco-400"></i> Songül Vardi</li>
+                        <li class="flex items-center gap-2"><i data-lucide="user-check" class="w-3.5 h-3.5 text-eco-400"></i> Harun Aras</li>
+                    </ul>
+                    <p class="text-[11px] text-slate-500 mt-3">Küresel Sürdürülebilir Kalkınma Hedefleri ve Yeşil Mutabakat Uyumlu Dijital Girişim.</p>
+                </div>
+            </div>
+            <div class="border-t border-slate-800/80 mt-8 pt-6 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500">
+                <span>© 2026 SSEP - Sürdürülebilir Tedarikçi Değerlendirme Platformu. Tüm hakları saklıdır.</span>
+                <span>Şeffaf Tedarik • Düşük Karbon Ayak İzi • Yerel Ekonomiye Destek</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================================== -->
+    <!-- MODAL 1: AYRI SEKMELİ ALICI & TEDARİKÇİ KAYIT / GİRİŞ      -->
+    <!-- ========================================================== -->
+    <div id="authModal" class="fixed inset-0 z-50 hidden bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden fade-in">
+            <!-- Modal Üst Bar -->
+            <div class="bg-navy-900 text-white px-6 py-5 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-extrabold">SSEP Kurumsal Hesap & Kayıt Merkezi</h3>
+                    <p class="text-xs text-slate-300">Alıcı ve Tedarikçiler için özelleştirilmiş ayrı yönetim profilleri</p>
+                </div>
+                <button onclick="closeAuthModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Rol Sekmeleri -->
+            <div class="grid grid-cols-2 bg-slate-100 p-1.5 m-5 mb-0 rounded-2xl border border-slate-200">
+                <button id="authTabBuyer" onclick="switchAuthTab('buyer')" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-brand-700 text-white shadow">
+                    🛒 Alıcı (Müşteri) Kaydı
+                </button>
+                <button id="authTabSupplier" onclick="switchAuthTab('supplier')" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-navy-900">
+                    🏭 Tedarikçi (Satıcı) Kaydı
+                </button>
+            </div>
+
+            <!-- ALICI KAYIT FORMU -->
+            <form id="buyerAuthForm" onsubmit="handleBuyerRegister(event)" class="p-6 space-y-4">
+                <div class="bg-brand-50 border border-brand-100 rounded-xl p-3 text-xs text-brand-800">
+                    <strong>Alıcı Hesabı Avantajı:</strong> İhtiyacınız olan ürünü il, birim fiyat ve sürdürülebilirlik skoruna göre filtreleyin, en uygun tedarikçiyle canlı görüşün.
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Şirket / Kurum Adı *</label>
+                        <input id="regBuyerCompany" type="text" required placeholder="Örn: Marmara Üretim A.Ş." class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Bulunduğunuz İl *</label>
+                        <select id="regBuyerCity" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                            <option value="İstanbul">İstanbul</option>
+                            <option value="Ankara">Ankara</option>
+                            <option value="İzmir">İzmir</option>
+                            <option value="Bursa">Bursa</option>
+                            <option value="Kocaeli">Kocaeli</option>
+                            <option value="Gaziantep">Gaziantep</option>
+                            <option value="Kayseri">Kayseri</option>
+                            <option value="Konya">Konya</option>
+                            <option value="Adana">Adana</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">İşletme Ölçeği *</label>
+                        <select id="regBuyerScale" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                            <option value="KOBİ">KOBİ (Küçük ve Orta Ölçekli)</option>
+                            <option value="Kurumsal Şirket">Büyük Ölçekli Kurumsal Şirket</option>
+                            <option value="Kamu / STK">Kamu Kurumu / STK</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">İlgilenilen Tedarik Alanı</label>
+                        <select id="regBuyerInterest" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                            <option value="Ambalaj">Sürdürülebilir Ambalaj</option>
+                            <option value="Tekstil">Ekolojik Tekstil & İplik</option>
+                            <option value="Yenilenebilir Enerji">Yenilenebilir Enerji</option>
+                            <option value="Metal & CNC">Metal İşleme & CNC</option>
+                            <option value="Biyo-Plastik">Biyo-Plastik & Kimya</option>
+                            <option value="Gıda Hammaddesi">Gıda Hammaddesi</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kurumsal E-Posta *</label>
+                        <input id="regBuyerEmail" type="email" required placeholder="satinalma@sirket.com.tr" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Şifre *</label>
+                        <input type="password" required placeholder="••••••••" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-brand-700 hover:bg-brand-600 text-white font-bold py-3 rounded-xl text-sm shadow-md transition">
+                    Alıcı Kaydını Tamamla & Alıcı Paneline Geç
+                </button>
+            </form>
+
+            <!-- TEDARİKÇİ KAYIT FORMU -->
+            <form id="supplierAuthForm" onsubmit="handleSupplierRegister(event)" class="hidden p-6 space-y-4">
+                <div class="bg-eco-50 border border-eco-200 rounded-xl p-3 text-xs text-eco-900">
+                    <strong>Tedarikçi Hesabı Avantajı:</strong> Firmanızı ve sertifikalarınızı tanıtın, sattığınız ürünleri ve TL fiyatlarını ekleyerek Türkiye genelindeki kurumsal alıcılara ulaşın.
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tedarikçi Firma Ünvanı *</label>
+                        <input id="regSupCompany" type="text" required placeholder="Örn: Yeşilova Ambalaj San. Ltd." class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-eco-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Üretim / Merkez İli *</label>
+                        <select id="regSupCity" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-eco-600">
+                            <option value="Bursa">Bursa</option>
+                            <option value="İstanbul">İstanbul</option>
+                            <option value="İzmir">İzmir</option>
+                            <option value="Kocaeli">Kocaeli</option>
+                            <option value="Ankara">Ankara</option>
+                            <option value="Gaziantep">Gaziantep</option>
+                            <option value="Kayseri">Kayseri</option>
+                            <option value="Konya">Konya</option>
+                            <option value="Adana">Adana</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Ana Ürün Kategoriniz *</label>
+                        <select id="regSupCategory" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-eco-600">
+                            <option value="Ambalaj">Sürdürülebilir Ambalaj</option>
+                            <option value="Tekstil">Ekolojik Tekstil & İplik</option>
+                            <option value="Yenilenebilir Enerji">Yenilenebilir Enerji</option>
+                            <option value="Metal & CNC">Metal İşleme & CNC</option>
+                            <option value="Biyo-Plastik">Biyo-Plastik & Kimya</option>
+                            <option value="Gıda Hammaddesi">Gıda & Tarım Hammaddesi</option>
+                            <option value="Yeşil Lojistik">Yeşil Lojistik & Palet</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Sahip Olunan Sertifikalar</label>
+                        <input id="regSupCerts" type="text" value="ISO 14001, ISO 9001, Sıfır Atık" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-eco-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kurumsal E-Posta *</label>
+                        <input id="regSupEmail" type="email" required placeholder="iletisim@uretici.com.tr" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-eco-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Şifre *</label>
+                        <input type="password" required placeholder="••••••••" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-eco-600">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-eco-600 hover:bg-eco-700 text-white font-bold py-3 rounded-xl text-sm shadow-md transition">
+                    Tedarikçi Kaydını Tamamla & Vitrinimi Yönet
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- MODAL 2: SÜRDÜRÜLEBİLİRLİK RAPORU & MÜŞTERİ PUANLAMA       -->
+    <!-- ========================================================== -->
+    <div id="reportModal" class="fixed inset-0 z-50 hidden bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden fade-in max-h-[92vh] flex flex-col">
+            <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="file-bar-chart-2" class="w-5 h-5 text-eco-400"></i>
+                    <h3 class="font-extrabold text-base sm:text-lg" id="reportModalTitle">SSEP Sürdürülebilirlik ve Kriter Raporu</h3>
+                </div>
+                <button onclick="closeReportModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="reportModalBody" class="p-6 overflow-y-auto space-y-5">
+                <!-- JS ile doldurulur -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- MODAL 3: EĞİTİM MODÜLÜ ÖNİZLEME & KAYIT                    -->
+    <!-- ========================================================== -->
+    <div id="courseModal" class="fixed inset-0 z-50 hidden bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden fade-in">
+            <div class="bg-gradient-to-r from-navy-900 to-brand-700 text-white px-6 py-5 flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-eco-300">SSEP Akademi Modül Detayı</span>
+                <button onclick="closeCourseModal()" class="p-1 rounded-lg bg-white/10 hover:bg-white/20">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="courseModalContent" class="p-6 space-y-4">
+                <!-- JS ile doldurulur -->
+            </div>
+        </div>
+    </div>
+
+    <!-- BİLDİRİM (TOAST) KUTUSU -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+    <!-- ========================================================== -->
+    <!-- UYGULAMA MANTIĞI VE ETKİLEŞİMLİ VERİ KATMANI (JAVASCRIPT)  -->
+    <!-- ========================================================== -->
+    <script>
+        // --- 1. UYGULAMA DURUMU (STATE) ---
+        const state = {
+            currentPage: 'home',
+            currentRole: 'buyer', // 'buyer' veya 'supplier'
+            activePlan: 'Starter (3 Ay Ücretsiz)',
+            aiPriority: 'balanced',
+            academyTab: 'supplier',
+            activeChatSupplierId: 1,
+            savedSupplierIds: [1, 3, 5],
+
+            buyerProfile: {
+                companyName: 'Anadolu Kurumsal A.Ş.',
+                city: 'İstanbul',
+                scale: 'Kurumsal Şirket',
+                interest: 'Ambalaj'
+            },
+
+            supplierProfile: {
+                supplierId: 1,
+                companyName: 'EkoPak Ambalaj Sanayi A.Ş.',
+                city: 'Bursa',
+                certs: ['ISO 14001', 'ISO 9001', 'Sıfır Atık', 'Karbon Nötr'],
+                bio: '%100 geri dönüştürülmüş selüloz ve biyobozunur endüstriyel ambalaj üretiminde güneş enerjili tesisimizle Türkiye geneline düşük karbonlu tedarik sağlıyoruz.',
+                ecoScore: 94
+            },
+
+            // Zengin Başlangıç Tedarikçi & Ürün Veritabanı (9 Farklı İl ve Sektör)
+            products: [
+                {
+                    id: 101,
+                    supplierId: 1,
+                    supplierName: 'EkoPak Ambalaj Sanayi A.Ş.',
+                    productName: '%100 Geri Dönüştürülmüş Oluklu Kraft Koli',
+                    category: 'Ambalaj',
+                    city: 'Bursa',
+                    price: 18.50,
+                    unit: 'Adet',
+                    minOrder: '500 Adet',
+                    ecoScore: 94,
+                    rating: 4.9,
+                    reviewCount: 38,
+                    certs: ['ISO 14001', 'ISO 9001', 'Sıfır Atık', 'Karbon Nötr'],
+                    metrics: { transparency: 96, quality: 95, innovation: 91, carbon: 95, social: 93 },
+                    description: 'FSC sertifikalı, güneş enerjili Bursa tesisimizde sıfır atık prensibiyle üretilen yüksek mukavemetli ihracat kolisi.',
+                    image: 'https://images.unsplash.com/photo-1607166452427-7e4477079cb9?auto=format&fit=crop&w=800&q=80'
+                },
+                {
+                    id: 102,
+                    supplierId: 1,
+                    supplierName: 'EkoPak Ambalaj Sanayi A.Ş.',
+                    productName: 'Biyobozunur Kargo Poşeti & Koruyucu Dolgu',
+                    category: 'Ambalaj',
+                    city: 'Bursa',
+                    price: 4.25,
+                    unit: 'Adet',
+                    minOrder: '1.000 Adet',
+                    ecoScore: 94,
+                    rating: 4.8,
+                    reviewCount: 24,
+                    certs: ['ISO 14001', 'Sıfır Atık', 'Karbon Nötr'],
+                    metrics: { transparency: 95, quality: 93, innovation: 94, carbon: 96, social: 92 },
+                    description: 'Doğada 6 ayda tamamen çözünen mısır nişastası bazlı e-ticaret ve lojistik sevkiyat ambalajı.',
+                    image: 'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=800&q=80'
+                },
+                {
+                    id: 103,
+                    supplierId: 2,
+                    supplierName: 'EgeSolar Enerji Teknolojileri Ltd.',
+                    productName: 'Endüstriyel 550W Monokristal Güneş Paneli',
+                    category: 'Yenilenebilir Enerji',
+                    city: 'İzmir',
+                    price: 4250,
+                    unit: 'Adet',
+                    minOrder: '20 Adet',
+                    ecoScore: 97,
+                    rating: 4.9,
+                    reviewCount: 52,
+                    certs: ['ISO 14001', 'ISO 9001', 'Karbon Nötr'],
+                    metrics: { transparency: 98, quality: 97, innovation: 98, carbon: 99, social: 94 },
+                    description: 'Fabrika çatıları ve KOBİ öz tüketim projeleri için yüksek verimli yerli hücre teknolojili solar panel.',
+                    image: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=800&q=80'
+                },
+                {
+                    id: 104,
+                    supplierId: 3,
+                    supplierName: 'Gaziantep EkoTekstil & Organik İplik A.Ş.',
+                    productName: 'GOTS Sertifikalı Organik Pamuk İplik (Ne 30/1)',
+                    category: 'Tekstil',
+                    city: 'Gaziantep',
+                    price: 145,
+                    unit: 'Kg',
+                    minOrder: '250 Kg',
+                    ecoScore: 89,
+                    rating: 4.7,
+                    reviewCount: 41,
+                    certs: ['ISO 14001', 'ISO 9001', 'Sıfır Atık'],
+                    metrics: { transparency: 90, quality: 92, innovation: 85, carbon: 88, social: 91 },
+                    description: '%60 su tasarruflu kapalı devre boyahane ve organik tarım pamuğundan üretilen kurumsal tekstil hammaddesi.',
+                    image: 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=800&q=80'
+                },
+                {
+                    id: 105,
+                    supplierId: 4,
+                    supplierName: 'Başkent Hassas CNC & Yeşil Metal A.Ş.',
+                    productName: 'Geri Dönüştürülmüş Alüminyum CNC Gövde Parçası',
+                    category: 'Metal & CNC',
+                    city: 'Ankara',
+                    price: 680,
+                    unit: 'Adet',
+                    minOrder: '50 Adet',
+                    ecoScore: 86,
+                    rating: 4.8,
+                    reviewCount: 29,
+                    certs: ['ISO 9001', 'ISO 14001'],
+                    metrics: { transparency: 88, quality: 95, innovation: 87, carbon: 82, social: 84 },
+                    description: 'İkincil (geri kazanılmış) alüminyum alaşımdan %75 daha düşük enerji tüketimiyle 5 eksen CNC işleme.',
+                    image: 'https://images.unsplash.com/photo-1565043589221-1a6fd9ae45c7?auto=format&fit=crop&w=800&q=80'
+                },
+                {
+                    id: 106,
+                    supplierId: 5,
+                    supplierName: 'Körfez BiyoPolimer Kimya Sanayi',
+                    productName: 'PLA Biyo-Plastik Enjeksiyon Granül Hammadde',
+                    category: 'Biyo-Plastik',
+                    city: 'Kocaeli',
+                    price: 92,
+                    unit: 'Kg',
+                    minOrder: '500 Kg',
+                    ecoScore: 92,
+                    rating: 4.8,
+                    reviewCount: 33,
+                    certs: ['ISO 14001', 'Karbon Nötr', 'Sıfır Atık'],
+                    metrics: { transparency: 93, quality: 91, innovation: 96, carbon: 92, social: 89 },
+                    description: 'Petrol türevli plastiklerin yerini alan, bitkisel bazlı düşük karbon ayak izli endüstriyel biyo-granül.',
+                    image: 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=800&q=80'
+                },
+                {
+                    id: 107,
+                    supplierId: 6,
+                    supplierName: 'Marmara Yeşil Lojistik & Euro Palet A.Ş.',
+                    productName: 'ISPM-15 Sertifikalı Geri Kazanım Ahşap Euro Palet',
+                    category: 'Yeşil Lojistik',
+                    city: 'İstanbul',
+                    price: 310,
+                    unit: 'Adet',
+                    minOrder: '100 Adet',
+                    ecoScore: 91,
+                    rating: 4.6,
+                    reviewCount: 47,
+                    certs: ['ISO 14001', 'Yeşil Lojistik', 'Sıfır Atık'],
+                    metrics: { transparency: 92, quality: 89, innovation: 88, carbon: 94, social: 90 },
+                    description: 'Elektrikli filo ile İstanbul ve Marmara içi karbon nötr teslimat yapılan ısıl işlemli dayanıklı Euro palet.',
+                    image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80'
+                },
+                {
+                    id: 108,
+                    supplierId: 7,
+                    supplierName: 'Konya AgroSürdürülebilir Gıda A.Ş.',
+                    productName: 'İzlenebilir Sürdürülebilir Endüstriyel Buğday Unu',
+                    category: 'Gıda Hammaddesi',
+                    city: 'Konya',
+                    price: 11800,
+                    unit: 'Ton',
+                    minOrder: '5 Ton',
+                    ecoScore: 84,
+                    rating: 4.7,
+                    reviewCount: 19,
+                    certs: ['ISO 9001', 'Sıfır Atık'],
+                    metrics: { transparency: 86, quality: 90, innovation: 80, carbon: 83, social: 87 },
+                    description: 'Damla sulama ve rejeneratif tarım yapan yerel çiftçilerden blokzincir künyesiyle tedarik edilen gıda hammaddesi.',
+                    image: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=800&q=80'
+                },
+                {
+                    id: 109,
+                    supplierId: 8,
+                    supplierName: 'Erciyes Kompozit & Metal Sanayi',
+                    productName: 'Modüler Depo Raf & Çelik Konstrüksiyon Sistemi',
+                    category: 'Metal & CNC',
+                    city: 'Kayseri',
+                    price: 2490,
+                    unit: 'Adet',
+                    minOrder: '10 Adet',
+                    ecoScore: 79,
+                    rating: 4.5,
+                    reviewCount: 22,
+                    certs: ['ISO 9001'],
+                    metrics: { transparency: 80, quality: 86, innovation: 78, carbon: 75, social: 81 },
+                    description: 'Solvent içermeyen elektrostatik toz boyalı, uzun ömürlü ve tamamen sökülüp taşınabilir endüstriyel raf modülü.',
+                    image: 'https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=800&q=80'
+                },
+                {
+                    id: 110,
+                    supplierId: 9,
+                    supplierName: 'Çukurova BiyoTarım & Doğal Lif A.Ş.',
+                    productName: 'Sürdürülebilir Ham Pamuk & Selüloz Lifi',
+                    category: 'Tekstil',
+                    city: 'Adana',
+                    price: 88,
+                    unit: 'Kg',
+                    minOrder: '500 Kg',
+                    ecoScore: 88,
+                    rating: 4.8,
+                    reviewCount: 27,
+                    certs: ['ISO 14001', 'Yeşil Lojistik'],
+                    metrics: { transparency: 89, quality: 90, innovation: 86, carbon: 89, social: 88 },
+                    description: 'Çukurova bölgesinde kimyasal pestisit kullanılmadan yetiştirilen düşük karbon izli tekstil ve kağıt hammaddesi.',
+                    image: 'https://images.unsplash.com/photo-1605000797499-95a51c5269ae?auto=format&fit=crop&w=800&q=80'
+                }
+            ],
+
+            // Sohbet (Chat) Kişileri ve Mesaj Geçmişi
+            chats: {
+                1: {
+                    supplierId: 1,
+                    companyName: 'EkoPak Ambalaj Sanayi A.Ş.',
+                    city: 'Bursa',
+                    online: true,
+                    topicProduct: '%100 Geri Dönüştürülmüş Oluklu Kraft Koli (18.50 TL / Adet)',
+                    messages: [
+                        { sender: 'them', text: 'Merhaba! EkoPak Ambalaj Bursa üretim merkezimizden size nasıl yardımcı olabiliriz?', time: '10:14' },
+                        { sender: 'me', text: 'Merhaba, aylık 5.000 adet oluklu kraft koli alımı için ISO 14001 belgenizi ve birim fiyat iskontonuzu öğrenebilir miyiz?', time: '10:16' },
+                        { sender: 'them', text: 'Memnuniyetle! 5.000 adet ve üzeri düzenli alımlarda birim fiyatımızı 18.50 TL yerine 16.90 TL olarak uygulayabiliyoruz. ISO 14001 ve Karbon Nötr sertifikalarımız SSEP profilimizde doğrulanmıştır.', time: '10:18' }
+                    ]
+                },
+                2: {
+                    supplierId: 2,
+                    companyName: 'EgeSolar Enerji Teknolojileri Ltd.',
+                    city: 'İzmir',
+                    online: true,
+                    topicProduct: 'Endüstriyel 550W Monokristal Güneş Paneli (4.250 TL / Adet)',
+                    messages: [
+                        { sender: 'them', text: 'İyi günler, İzmir fabrikamızdan tüm Türkiye’ye sigortalı yeşil lojistik sevkiyatımız mevcuttur. Çatı kurulum gücünüz nedir?', time: 'Dün' }
+                    ]
+                },
+                5: {
+                    supplierId: 5,
+                    companyName: 'Körfez BiyoPolimer Kimya Sanayi',
+                    city: 'Kocaeli',
+                    online: false,
+                    topicProduct: 'PLA Biyo-Plastik Enjeksiyon Granül (92 TL / Kg)',
+                    messages: [
+                        { sender: 'them', text: 'Merhaba, PLA biyo-granül numune talebiniz Ar-Ge ekibimize iletildi. Test raporlarıyla birlikte kargolayabiliriz.', time: 'Pzt' }
+                    ]
+                }
+            },
+
+            // SSEP Akademi Eğitimleri (PDF Sayfa 9 & 10 Birebir İçerik)
+            courses: {
+                supplier: [
+                    {
+                        id: 'sup-1',
+                        title: 'Tedarik Zinciri Yönetimi Eğitimi',
+                        badge: 'Temel & Operasyonel',
+                        duration: '6 Modül • 8 Saat Video + Canlı Webinar',
+                        level: 'Tüm Tedarikçiler',
+                        desc: 'Temel tedarik zinciri süreçleri, modern lojistik planlama, zamanında teslimat optimizasyonu ve etkin envanter yönetimi.',
+                        modules: ['Temel Tedarik Zinciri Akışı', 'Depo ve Envanter Optimizasyonu', 'Şehirlerarası Lojistik Maliyet Yönetimi', 'Sertifika Sınavı']
+                    },
+                    {
+                        id: 'sup-2',
+                        title: 'Sürdürülebilir Tedarik Zinciri & Yeşil Lojistik',
+                        badge: '+8 SSEP Puan Etkisi',
+                        duration: '5 Modül • 6 Saat + Karbon Hesaplama Atölyesi',
+                        level: 'Yeşil Dönüşüm Odaklı',
+                        desc: 'Çevre dostu üretim stratejileri, yeşil lojistik uygulamaları, atık azaltımı ve kurumsal karbon ayak izi hesaplama yöntemleri.',
+                        modules: ['Yeşil Üretim Stratejileri', 'Yeşil Lojistik ve Rota Optimizasyonu', 'Kapsam 1-2-3 Karbon Ayak İzi Azaltımı', 'ISO 14001 Hazırlık Rehberi']
+                    },
+                    {
+                        id: 'sup-3',
+                        title: 'Dijitalleşme ve Teknoloji Kullanımı (AI & Otomasyon)',
+                        badge: 'İnovasyon',
+                        duration: '4 Modül • 5 Saat Uygulamalı',
+                        level: 'Orta - İleri',
+                        desc: 'Tedarik süreçlerinde dijital araçların kullanımı, üretim otomasyonu, yapay zeka destekli talep tahmini ve SSEP vitrin optimizasyonu.',
+                        modules: ['B2B Dijital Araçlar', 'Üretimde Otomasyon ve IoT', 'Yapay Zeka ile Fiyat ve Talep Analizi', 'Dijital İzlenebilirlik']
+                    },
+                    {
+                        id: 'sup-4',
+                        title: 'Tedarik Zincirinde Risk ve Kriz Yönetimi',
+                        badge: 'İş Sürekliliği',
+                        duration: '4 Modül • Vaka Analizli Webinar',
+                        level: 'Yönetici & Planlama',
+                        desc: 'Hammadde darboğazları, lojistik kesintiler ve ani piyasa dalgalanmalarında tedarik sürekliliğini koruma stratejileri.',
+                        modules: ['Erken Uyarı ve Risk Haritalama', 'Alternatif Hammadde Planlaması', 'Kriz Anında Müşteri İletişimi', 'Dayanıklı Tedarik Senaryoları']
+                    }
+                ],
+                customer: [
+                    {
+                        id: 'cus-1',
+                        title: 'Sürdürülebilir Tedarikçi Seçimi',
+                        badge: 'Satın Alma Standartı',
+                        duration: '5 Modül • 6 Saat + Sertifika',
+                        level: 'Satın Alma Ekipleri',
+                        desc: 'Sürdürülebilir tedarikçi seçimi prensipleri, etik tedarik zinciri oluşturma, çevre dostu ve sosyal sorumluluk sahibi üretici analizi.',
+                        modules: ['Etik Tedarik Kriterleri', 'Çevresel ve Sosyal Etki Okuryazarlığı', 'Yeşil Aklama (Greenwashing) Tespiti', 'Uzun Vadeli Tedarikçi Ortaklığı']
+                    },
+                    {
+                        id: 'cus-2',
+                        title: 'Tedarik Zinciri Şeffaflığı ve İzlenebilirlik',
+                        badge: 'Denetim & Uyum',
+                        duration: '4 Modül • 5 Saat',
+                        level: 'Kalite & Sürdürülebilirlik',
+                        desc: 'Tedarik zincirinde uçtan uca şeffaflık, ürün izlenebilirliği, tedarikçi sertifikalarının (ISO, GOTS, FSC) doğrulanması ve veri doğruluğu.',
+                        modules: ['Hammadde Köken İzlenebilirliği', 'Uluslararası Sertifika Doğrulama', 'Tedarikçi Veri Doğruluğu Denetimi', 'AB Yeşil Mutabakat Raporlaması']
+                    },
+                    {
+                        id: 'cus-3',
+                        title: 'Dijital Tedarik Zinciri Araçları ve SSEP Platform Kullanımı',
+                        badge: 'Hızlı Başlangıç',
+                        duration: '3 Modül • 3 Saat İnteraktif Video',
+                        level: 'Tüm Alıcılar (Ücretsiz)',
+                        desc: 'Platformun etkin kullanımı, sipariş ve teklif takibi, envanter planlama, tedarikçilerle verimli iletişim ve SSEP veri raporlama araçları.',
+                        modules: ['AI Eşleştirme ve Filtreleme İpuçları', 'Canlı Chat ile Teklif (RFQ) Yönetimi', 'Sürdürülebilirlik Raporlarını Okuma']
+                    },
+                    {
+                        id: 'cus-4',
+                        title: 'Tedarik Zinciri Verimliliği ve Maliyet Yönetimi',
+                        badge: 'Finansal Etki',
+                        duration: '5 Modül • 7 Saat',
+                        level: 'Yönetici & KOBİ Sahipleri',
+                        desc: 'Tedarik zincirinde maliyet düşürme stratejileri, verimlilik artırma en iyi uygulamaları ve doğru tedarikçi seçiminin toplam maliyete etkisi.',
+                        modules: ['Toplam Sahip Olma Maliyeti (TCO)', 'Yerel Tedarik ile Lojistik Tasarrufu', 'Sürdürülebilirliğin Maliyet Avantajları', 'Sözleşme ve İskonto Müzakereleri']
+                    }
+                ]
+            }
+        };
+
+        // --- 2. SAYFA GEÇİŞ VE ROL YÖNETİMİ ---
+        function switchPage(pageId) {
+            state.currentPage = pageId;
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById(`page-${pageId}`);
+            if (target) target.classList.remove('hidden');
+
+            // Menü aktiflik stili
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const navTarget = btn.getAttribute('data-nav');
+                const isDashboard = (pageId === 'buyer-dashboard' || pageId === 'supplier-dashboard') && navTarget === 'dashboard';
+                if (navTarget === pageId || isDashboard) {
+                    btn.classList.add('bg-brand-50', 'text-brand-700', 'font-semibold');
+                    btn.classList.remove('text-slate-600');
+                } else if (navTarget !== 'dashboard') {
+                    btn.classList.remove('bg-brand-50', 'text-brand-700', 'font-semibold');
+                    btn.classList.add('text-slate-600');
+                }
+            });
+
+            // Sayfaya özel içerik yenilemeleri
+            if (pageId === 'home') renderHomeQuickPreview();
+            if (pageId === 'marketplace') renderMarketplace();
+            if (pageId === 'buyer-dashboard') renderBuyerDashboard();
+            if (pageId === 'supplier-dashboard') renderSupplierDashboard();
+            if (pageId === 'chat') renderChatFull();
+            if (pageId === 'academy') renderAcademy();
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        function setRole(role) {
+            state.currentRole = role;
+            const buyerBtn = document.getElementById('toggleBuyerBtn');
+            const supBtn = document.getElementById('toggleSupplierBtn');
+            const mobBuyer = document.getElementById('mobileToggleBuyer');
+            const mobSup = document.getElementById('mobileToggleSupplier');
+            const dashText = document.getElementById('roleDashboardNavText');
+            const mobDashBtn = document.getElementById('mobileDashboardBtn');
+            const headerCompany = document.getElementById('headerCompanyName');
+
+            if (role === 'buyer') {
+                buyerBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-navy-900 text-white shadow-sm flex items-center gap-1';
+                supBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-navy-900 flex items-center gap-1';
+                mobBuyer.className = 'w-1/2 py-2 rounded-lg text-xs font-bold bg-navy-900 text-white';
+                mobSup.className = 'w-1/2 py-2 rounded-lg text-xs font-bold text-slate-600';
+                dashText.textContent = 'Alıcı Panelim';
+                mobDashBtn.textContent = 'Alıcı Panelim';
+                headerCompany.textContent = `${state.buyerProfile.companyName} (Alıcı)`;
+                if (state.currentPage === 'supplier-dashboard') switchPage('buyer-dashboard');
+                showToast('Alıcı (Müşteri) Modu aktif edildi. En uygun tedarikçiyi arayabilir ve teklif isteyebilirsiniz.', 'info');
+            } else {
+                supBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-eco-600 text-white shadow-sm flex items-center gap-1';
+                buyerBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-navy-900 flex items-center gap-1';
+                mobSup.className = 'w-1/2 py-2 rounded-lg text-xs font-bold bg-eco-600 text-white';
+                mobBuyer.className = 'w-1/2 py-2 rounded-lg text-xs font-bold text-slate-600';
+                dashText.textContent = 'Tedarikçi Panelim';
+                mobDashBtn.textContent = 'Tedarikçi Panelim';
+                headerCompany.textContent = `${state.supplierProfile.companyName} (Tedarikçi)`;
+                if (state.currentPage === 'buyer-dashboard') switchPage('supplier-dashboard');
+                showToast('Tedarikçi (Satıcı) Modu aktif edildi. Firmanızı tanıtabilir ve yeni ürün/fiyat ekleyebilirsiniz.', 'eco');
+            }
+            lucide.createIcons();
+        }
+
+        function openRoleDashboard() {
+            if (state.currentRole === 'buyer') {
+                switchPage('buyer-dashboard');
+            } else {
+                switchPage('supplier-dashboard');
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // --- 3. ANA SAYFA HIZLI ARAMA & ÖNİZLEME ---
+        function renderHomeQuickPreview() {
+            const container = document.getElementById('homeQuickPreviewList');
+            const topItems = state.products.slice(0, 4);
+            container.innerHTML = topItems.map(item => `
+                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 hover:bg-brand-50/50 border border-slate-200/80 transition">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <img src="${item.image}" onerror="this.src='https://placehold.co/100x100/0f172a/ffffff?text=SSEP'" alt="${item.productName}" class="w-12 h-12 rounded-lg object-cover shrink-0">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-navy-900 truncate">${item.productName}</div>
+                            <div class="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5">
+                                <span class="font-semibold text-brand-700">${item.supplierName}</span>
+                                <span>•</span>
+                                <span class="inline-flex items-center gap-0.5 text-slate-700 font-medium">📍 ${item.city}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="text-sm font-extrabold text-navy-900">${formatPrice(item.price)} TL <span class="text-[10px] font-normal text-slate-500">/ ${item.unit}</span></div>
+                        <div class="text-[11px] font-bold text-eco-600">Skor: ${item.ecoScore}/100</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function triggerHeroSearch() {
+            const q = document.getElementById('heroSearchInput').value.trim();
+            const city = document.getElementById('heroCitySelect').value;
+            const maxP = document.getElementById('heroMaxPrice').value;
+
+            document.getElementById('filterSearch').value = q;
+            document.getElementById('filterCity').value = city;
+            document.getElementById('filterMaxPrice').value = maxP;
+
+            switchPage('marketplace');
+        }
+
+        // --- 4. PAZARYERİ VE GELİŞMİŞ FİLTRELEME ---
+        function setAiPriority(prio) {
+            state.aiPriority = prio;
+            document.querySelectorAll('.ai-prio-btn').forEach(btn => {
+                btn.className = 'ai-prio-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition';
+            });
+            const activeBtn = document.getElementById(`aiBtn-${prio}`);
+            if (activeBtn) {
+                activeBtn.className = 'ai-prio-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-eco-500 text-white shadow-sm transition';
+            }
+
+            // Sıralama kutusunu da önceliğe göre senkronize et
+            const sortSelect = document.getElementById('sortSelect');
+            if (prio === 'price') sortSelect.value = 'price_asc';
+            else if (prio === 'eco') sortSelect.value = 'eco_desc';
+            else if (prio === 'quality') sortSelect.value = 'rating_desc';
+            else sortSelect.value = 'ai';
+
+            renderMarketplace();
+        }
+
+        function resetFilters() {
+            document.getElementById('filterSearch').value = '';
+            document.getElementById('filterCategory').value = 'all';
+            document.getElementById('filterCity').value = 'all';
+            document.getElementById('filterMinPrice').value = '';
+            document.getElementById('filterMaxPrice').value = '';
+            document.getElementById('filterMinEco').value = '0';
+            document.querySelectorAll('.cert-checkbox').forEach(cb => cb.checked = false);
+            setAiPriority('balanced');
+        }
+
+        function renderCityQuickPills() {
+            const pillContainer = document.getElementById('cityQuickPills');
+            const selectedCity = document.getElementById('filterCity').value;
+            const counts = {};
+            state.products.forEach(p => {
+                counts[p.city] = (counts[p.city] || 0) + 1;
+            });
+
+            let html = `
+                <button onclick="document.getElementById('filterCity').value='all'; renderMarketplace()" 
+                        class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition ${selectedCity === 'all' ? 'bg-navy-900 text-white border-navy-900' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'}">
+                    Türkiye Geneli (${state.products.length})
+                </button>
+            `;
+
+            Object.keys(counts).forEach(city => {
+                const active = selectedCity === city;
+                html += `
+                    <button onclick="document.getElementById('filterCity').value='${city}'; renderMarketplace()" 
+                            class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition flex items-center gap-1 ${active ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+                        <span>📍 ${city}</span>
+                        <span class="${active ? 'text-brand-200' : 'text-slate-400'}">(${counts[city]})</span>
+                    </button>
+                `;
+            });
+            pillContainer.innerHTML = html;
+        }
+
+        function renderMarketplace() {
+            renderCityQuickPills();
+
+            const search = document.getElementById('filterSearch').value.trim().toLowerCase();
+            const category = document.getElementById('filterCategory').value;
+            const city = document.getElementById('filterCity').value;
+            const minPrice = parseFloat(document.getElementById('filterMinPrice').value);
+            const maxPrice = parseFloat(document.getElementById('filterMaxPrice').value);
+            const minEco = parseInt(document.getElementById('filterMinEco').value || '0', 10);
+            const checkedCerts = Array.from(document.querySelectorAll('.cert-checkbox:checked')).map(cb => cb.value);
+            const sortBy = document.getElementById('sortSelect').value;
+
+            let filtered = state.products.filter(item => {
+                const matchesSearch = !search || 
+                    item.productName.toLowerCase().includes(search) || 
+                    item.supplierName.toLowerCase().includes(search) ||
+                    item.city.toLowerCase().includes(search) ||
+                    item.category.toLowerCase().includes(search);
+                const matchesCategory = category === 'all' || item.category === category;
+                const matchesCity = city === 'all' || item.city === city;
+                const matchesMinP = isNaN(minPrice) || item.price >= minPrice;
+                const matchesMaxP = isNaN(maxPrice) || item.price <= maxPrice;
+                const matchesEco = item.ecoScore >= minEco;
+                const matchesCerts = checkedCerts.every(c => item.certs.includes(c));
+
+                return matchesSearch && matchesCategory && matchesCity && matchesMinP && matchesMaxP && matchesEco && matchesCerts;
+            });
+
+            // Sıralama mantığı
+            filtered.sort((a, b) => {
+                if (sortBy === 'price_asc') return a.price - b.price;
+                if (sortBy === 'price_desc') return b.price - a.price;
+                if (sortBy === 'eco_desc') return b.ecoScore - a.ecoScore;
+                if (sortBy === 'rating_desc') return b.rating - a.rating;
+                // AI En Uygun Eşleşme Skoru
+                const scoreA = (a.ecoScore * 0.6) + (a.rating * 8);
+                const scoreB = (b.ecoScore * 0.6) + (b.rating * 8);
+                return scoreB - scoreA;
+            });
+
+            document.getElementById('marketplaceCount').textContent = filtered.length;
+            const grid = document.getElementById('marketplaceGrid');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center">
+                            <i data-lucide="search-x" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="font-bold text-navy-900 text-lg">Aradığınız Kriterlere Uygun Tedarikçi Bulunamadı</h3>
+                        <p class="text-sm text-slate-500 max-w-md mx-auto">Fiyat aralığını genişletebilir veya il / sertifika filtrelerini sıfırlayarak tüm doğrulanmış üreticileri görebilirsiniz.</p>
+                        <button onclick="resetFilters()" class="bg-brand-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl">Filtreleri Temizle</button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = filtered.map((item, idx) => {
+                const isSaved = state.savedSupplierIds.includes(item.supplierId);
+                const ecoColor = item.ecoScore >= 90 ? 'bg-eco-600 text-white' : item.ecoScore >= 85 ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white';
+                const barColor = item.ecoScore >= 90 ? 'bg-eco-500' : item.ecoScore >= 85 ? 'bg-emerald-500' : 'bg-amber-500';
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg transition overflow-hidden flex flex-col justify-between group">
+                        <div>
+                            <!-- Görsel & Üst Rozetler -->
+                            <div class="relative h-48 overflow-hidden bg-slate-100">
+                                <img src="${item.image}" 
+                                     onerror="this.src='https://placehold.co/600x400/0f172a/14b8a6?text=SSEP+Urun'" 
+                                     alt="${item.productName}" 
+                                     class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                <div class="absolute inset-0 bg-gradient-to-t from-navy-950/75 via-transparent to-transparent"></div>
+                                
+                                <!-- İl Rozeti -->
+                                <span class="absolute top-3 left-3 bg-navy-900/90 backdrop-blur-sm text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1 shadow">
+                                    📍 ${item.city}
+                                </span>
+
+                                <!-- AI Öneri & Favori -->
+                                <div class="absolute top-3 right-3 flex items-center gap-1.5">
+                                    ${idx === 0 ? `<span class="bg-eco-500 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow">★ AI En Uygun</span>` : ''}
+                                    <button onclick="toggleSaveSupplier(${item.supplierId})" title="Favori Tedarikçilere Ekle" class="w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center shadow text-slate-700">
+                                        <i data-lucide="heart" class="w-4 h-4 ${isSaved ? 'fill-rose-500 text-rose-500' : ''}"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Kategori & Fiyat Bandı -->
+                                <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between text-white">
+                                    <span class="text-[11px] font-semibold bg-white/20 backdrop-blur-sm px-2.5 py-0.5 rounded-md">${item.category}</span>
+                                    <div class="text-right">
+                                        <span class="text-xl font-extrabold">${formatPrice(item.price)} TL</span>
+                                        <span class="text-xs text-slate-200">/ ${item.unit}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Kart İçeriği -->
+                            <div class="p-5 space-y-3.5">
+                                <div>
+                                    <h3 class="font-bold text-navy-900 text-base leading-snug">${item.productName}</h3>
+                                    <div class="flex items-center justify-between mt-1">
+                                        <span class="text-xs font-semibold text-brand-700 flex items-center gap-1">
+                                            <i data-lucide="building-2" class="w-3.5 h-3.5"></i> ${item.supplierName}
+                                        </span>
+                                        <span class="text-xs font-bold text-amber-500">${item.rating} ★ <span class="text-slate-400 font-normal">(${item.reviewCount})</span></span>
+                                    </div>
+                                </div>
+
+                                <p class="text-xs text-slate-600 line-clamp-2">${item.description}</p>
+
+                                <!-- Sürdürülebilirlik Barı -->
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 space-y-1.5">
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span class="font-bold text-slate-700 flex items-center gap-1">
+                                            <i data-lucide="leaf" class="w-3.5 h-3.5 text-eco-600"></i> Sürdürülebilirlik Skoru
+                                        </span>
+                                        <span class="px-2 py-0.5 rounded font-extrabold text-[11px] ${ecoColor}">${item.ecoScore} / 100</span>
+                                    </div>
+                                    <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                                        <div class="${barColor} h-2 rounded-full" style="width: ${item.ecoScore}%"></div>
+                                    </div>
+                                    <div class="flex justify-between text-[11px] text-slate-500 pt-0.5">
+                                        <span>Min. Sipariş: <strong class="text-slate-700">${item.minOrder}</strong></span>
+                                        <span>Sevk İli: <strong class="text-slate-700">${item.city}</strong></span>
+                                    </div>
+                                </div>
+
+                                <!-- Sertifika Rozetleri -->
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${item.certs.map(c => `<span class="text-[11px] font-semibold bg-eco-50 text-eco-700 border border-eco-200 px-2 py-0.5 rounded-md">✓ ${c}</span>`).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kart Alt Butonları -->
+                        <div class="px-5 pb-5 pt-1 grid grid-cols-2 gap-2.5">
+                            <button onclick="openReportModal(${item.id})" class="py-2.5 px-3 rounded-xl border border-slate-200 hover:border-navy-900 text-navy-900 font-semibold text-xs transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="bar-chart-3" class="w-4 h-4 text-brand-700"></i> Rapor & Puanla
+                            </button>
+                            <button onclick="startChatWithSupplier(${item.id})" class="py-2.5 px-3 rounded-xl bg-brand-700 hover:bg-brand-600 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i> Satıcıyla Chat
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function toggleSaveSupplier(supplierId) {
+            const idx = state.savedSupplierIds.indexOf(supplierId);
+            if (idx > -1) {
+                state.savedSupplierIds.splice(idx, 1);
+                showToast('Tedarikçi kayıtlı listenizden çıkarıldı.', 'info');
+            } else {
+                state.savedSupplierIds.push(supplierId);
+                showToast('Tedarikçi Alıcı Panelinizdeki favorilere eklendi!', 'eco');
+            }
+            if (state.currentPage === 'marketplace') renderMarketplace();
+            if (state.currentPage === 'buyer-dashboard') renderBuyerDashboard();
+        }
+
+        // --- 5. SÜRDÜRÜLEBİLİRLİK RAPORU VE MÜŞTERİ PUANLAMA MODALI ---
+        function openReportModal(productId) {
+            const item = state.products.find(p => p.id === productId);
+            if (!item) return;
+
+            document.getElementById('reportModalTitle').textContent = `${item.supplierName} - SSEP Analiz Raporu`;
+            const body = document.getElementById('reportModalBody');
+
+            const m = item.metrics || { transparency: 90, quality: 90, innovation: 88, carbon: 90, social: 89 };
+
+            body.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <div>
+                        <span class="text-xs font-bold text-brand-700">📍 ${item.city} • ${item.category}</span>
+                        <h4 class="text-lg font-extrabold text-navy-900">${item.productName}</h4>
+                        <p class="text-xs text-slate-600 mt-0.5">Birim Fiyat: <strong>${formatPrice(item.price)} TL / ${item.unit}</strong> • Min. Sipariş: ${item.minOrder}</p>
+                    </div>
+                    <div class="bg-eco-600 text-white px-4 py-3 rounded-2xl text-center shrink-0">
+                        <div class="text-2xl font-extrabold">${item.ecoScore}/100</div>
+                        <div class="text-[10px] uppercase font-bold tracking-wider">SSEP Genel Skor</div>
+                    </div>
+                </div>
+
+                <!-- Kriter Kırılımları -->
+                <div class="space-y-3">
+                    <h5 class="text-sm font-bold text-navy-900">Şeffaf Sürdürülebilirlik ve Performans Kırılımı</h5>
+                    ${renderMetricBar('Şeffaflık ve Veri Doğruluğu', m.transparency, 'bg-brand-600')}
+                    ${renderMetricBar('Ürün Kalitesi ve Standart Uyum', m.quality, 'bg-eco-600')}
+                    ${renderMetricBar('Düşük Karbon Ayak İzi & Çevresel Etki', m.carbon, 'bg-emerald-600')}
+                    ${renderMetricBar('İnovasyon ve Dijital İzlenebilirlik', m.innovation, 'bg-indigo-600')}
+                    ${renderMetricBar('Sosyal Sorumluluk & İş Güvenliği', m.social, 'bg-teal-600')}
+                </div>
+
+                <!-- Müşteri Puan Verme Formu -->
+                <div class="bg-brand-50/70 border border-brand-100 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h5 class="text-sm font-bold text-navy-900">Bu Tedarikçiyi Değerlendir (Müşteri Puanı)</h5>
+                        <span class="text-xs font-bold text-amber-600">Mevcut: ${item.rating} ★ (${item.reviewCount} Oy)</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="rateScoreSelect" class="px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200">
+                            <option value="5">⭐⭐⭐⭐⭐ (5 - Mükemmel Tedarikçi)</option>
+                            <option value="4">⭐⭐⭐⭐ (4 - Başarılı & Güvenilir)</option>
+                            <option value="3">⭐⭐⭐ (3 - Ortalama)</option>
+                        </select>
+                        <button onclick="submitSupplierRating(${item.id})" class="bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold px-4 py-2 rounded-xl transition">
+                            Puanı Kaydet
+                        </button>
+                        <button onclick="closeReportModal(); startChatWithSupplier(${item.id})" class="ml-auto bg-brand-700 hover:bg-brand-600 text-white text-xs font-bold px-4 py-2 rounded-xl transition">
+                            Satıcıyla İletişime Geç →
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('reportModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function renderMetricBar(label, val, colorClass) {
+            return `
+                <div>
+                    <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                        <span>${label}</span>
+                        <span class="font-bold text-navy-900">${val} / 100</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden border border-slate-200/60">
+                        <div class="${colorClass} h-2.5 rounded-full" style="width: ${val}%"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function submitSupplierRating(productId) {
+            const item = state.products.find(p => p.id === productId);
+            const given = parseInt(document.getElementById('rateScoreSelect').value, 10);
+            if (!item) return;
+
+            const totalScore = (item.rating * item.reviewCount) + given;
+            item.reviewCount += 1;
+            item.rating = Math.round((totalScore / item.reviewCount) * 10) / 10;
+
+            closeReportModal();
+            renderMarketplace();
+            showToast(`${item.supplierName} için puanınız şeffaf skor sistemine işlendi!`, 'eco');
+        }
+
+        function closeReportModal() {
+            document.getElementById('reportModal').classList.add('hidden');
+        }
+
+        // --- 6. ALICI PANELİ RENDER ---
+        function renderBuyerDashboard() {
+            document.getElementById('buyerDashTitle').textContent = `Hoş Geldiniz, ${state.buyerProfile.companyName}`;
+            document.getElementById('buyerDashSubtitle').textContent = `Konum: ${state.buyerProfile.city} • Ölçek: ${state.buyerProfile.scale} • Öncelikli Alan: ${state.buyerProfile.interest}`;
+            document.getElementById('kpiSavedCount').textContent = state.savedSupplierIds.length;
+            document.getElementById('kpiRfqCount').textContent = Object.keys(state.chats).length;
+
+            // AI Önerileri
+            const recContainer = document.getElementById('buyerAiRecommendations');
+            const sortedByAi = [...state.products]
+                .sort((a, b) => {
+                    const aMatch = a.category === state.buyerProfile.interest ? 15 : 0;
+                    const bMatch = b.category === state.buyerProfile.interest ? 15 : 0;
+                    return (b.ecoScore + bMatch) - (a.ecoScore + aMatch);
+                })
+                .slice(0, 4);
+
+            recContainer.innerHTML = sortedByAi.map(item => `
+                <div class="p-4 rounded-xl border border-slate-200 hover:border-brand-300 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-bold bg-eco-100 text-eco-800 px-2 py-0.5 rounded">Skor: ${item.ecoScore}/100</span>
+                            <span class="text-xs font-semibold text-slate-500">📍 ${item.city} • ${item.category}</span>
+                        </div>
+                        <div class="font-bold text-navy-900 text-sm">${item.productName}</div>
+                        <div class="text-xs text-brand-700 font-semibold">${item.supplierName} — <span class="text-navy-900 font-extrabold">${formatPrice(item.price)} TL / ${item.unit}</span></div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="openReportModal(${item.id})" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100">Rapor</button>
+                        <button onclick="startChatWithSupplier(${item.id})" class="px-3.5 py-2 rounded-lg bg-brand-700 hover:bg-brand-600 text-white text-xs font-bold">Teklif İste</button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Kaydedilen Tedarikçilerim
+            const savedContainer = document.getElementById('buyerSavedList');
+            const savedItems = state.products.filter(p => state.savedSupplierIds.includes(p.supplierId));
+            // Tekil tedarikçiler
+            const uniqueSuppliers = [];
+            const seen = new Set();
+            savedItems.forEach(p => {
+                if (!seen.has(p.supplierId)) {
+                    seen.add(p.supplierId);
+                    uniqueSuppliers.push(p);
+                }
+            });
+
+            if (uniqueSuppliers.length === 0) {
+                savedContainer.innerHTML = `<p class="text-xs text-slate-500">Henüz favori tedarikçi eklemediniz. Pazaryerinden kalp ikonuna tıklayarak ekleyebilirsiniz.</p>`;
+            } else {
+                savedContainer.innerHTML = uniqueSuppliers.map(s => `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <div>
+                            <div class="text-xs font-bold text-navy-900">${s.supplierName}</div>
+                            <div class="text-[11px] text-slate-500">📍 ${s.city} • Yeşil Skor: ${s.ecoScore}/100</div>
+                        </div>
+                        <button onclick="startChatWithSupplier(${s.id})" class="text-xs font-bold text-brand-700 hover:underline">Mesaj Yaz</button>
+                    </div>
+                `).join('');
+            }
+            lucide.createIcons();
+        }
+
+        // --- 7. TEDARİKÇİ PANELİ VE ÜRÜN/FİYAT EKLEME ---
+        function renderSupplierDashboard() {
+            const prof = state.supplierProfile;
+            document.getElementById('supplierDashTitle').textContent = prof.companyName;
+            document.getElementById('supplierDashSubtitle').textContent = `Merkez İl: ${prof.city} • SSEP Sürdürülebilirlik Skoru: ${prof.ecoScore}/100 • Doğrulanmış Üretici`;
+            document.getElementById('supplierEcoScoreDisplay').textContent = `${prof.ecoScore} / 100`;
+
+            // Form alanlarını doldur
+            document.getElementById('supProfName').value = prof.companyName;
+            document.getElementById('supProfCity').value = prof.city;
+            document.getElementById('supProfCerts').value = prof.certs.join(', ');
+            document.getElementById('supProfBio').value = prof.bio;
+            document.getElementById('newProdCity').value = prof.city;
+
+            // Tedarikçinin kendi ürünleri
+            const myProducts = state.products.filter(p => p.supplierId === prof.supplierId);
+            document.getElementById('supplierProductCount').textContent = myProducts.length;
+
+            const listEl = document.getElementById('supplierOwnProductsList');
+            if (myProducts.length === 0) {
+                listEl.innerHTML = `<p class="text-sm text-slate-500 py-4">Henüz satışta ürününüz bulunmuyor. Aşağıdaki formdan ilk ürününüzü ekleyin.</p>`;
+            } else {
+                listEl.innerHTML = myProducts.map(item => `
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <img src="${item.image}" onerror="this.src='https://placehold.co/100x100/0f172a/ffffff?text=Urun'" class="w-14 h-14 rounded-xl object-cover shrink-0">
+                            <div>
+                                <span class="text-[11px] font-bold text-eco-700 bg-eco-50 px-2 py-0.5 rounded">${item.category} • 📍 ${item.city}</span>
+                                <h4 class="font-bold text-navy-900 text-sm mt-1">${item.productName}</h4>
+                                <p class="text-xs text-slate-500">Min. Sipariş: ${item.minOrder}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <div class="flex items-center bg-white border border-slate-200 rounded-xl px-2.5 py-1.5">
+                                <input id="priceEdit-${item.id}" type="number" step="0.5" value="${item.price}" class="w-20 text-sm font-extrabold text-navy-900 focus:outline-none">
+                                <span class="text-xs text-slate-500 font-semibold">TL/${item.unit}</span>
+                            </div>
+                            <button onclick="updateProductPrice(${item.id})" class="px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition">
+                                Fiyatı Güncelle
+                            </button>
+                            <button onclick="deleteSupplierProduct(${item.id})" title="Ürünü Kaldır" class="p-2 rounded-xl border
